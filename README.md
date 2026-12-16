@@ -10,7 +10,7 @@ Game RPG edukasi 2D berbasis web dengan arsitektur **100% Client-Side**, mesin g
 
 ## 🌐 Demo Langsung
 Kunjungi dan mainkan langsung tanpa instalasi (setelah GitHub Pages diaktifkan):
-- **Live Game:** [https://haziqalamsi-lang.github.io/[NAMA-REPO]/](https://haziqalamsi-lang.github.io/[NAMA-REPO]/)
+- **Live Game:** [ https://haziqalamsi-lang.github.io/Game-RPG-Belajar-Kelas-7/)
 - **Paket Soal Contoh:** Tersedia di folder [`paket-soal/`](./paket-soal) untuk diunggah pada layar awal game.
 
 *(Catatan: Ganti `[NAMA-REPO]` di atas dengan nama repository GitHub yang Anda buat).*
@@ -47,4 +47,4 @@ Tidak membutuhkan Node.js, server backend, atau proses build:
 
 1. Clone repositori ini:
    ```bash
-   git clone https://github.com/haziqalamsi-lang/[NAMA-REPO].git
+   https://haziqalamsi-lang.github.io/Game-RPG-Belajar-Kelas-7/
