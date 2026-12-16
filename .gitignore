@@ -1,0 +1,6 @@
+# File save progres pribadi agar tidak ikut terpublikasi
+save_*.json
+
+# File sistem OS
+.DS_Store
+Thumbs.db
