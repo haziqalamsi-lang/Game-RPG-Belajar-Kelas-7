@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Petualangan Belajar 2D: Game Master 10 Mapel (v2.5.0)</title>
+<!--
+  VERSI: v2.5.0
+  ARAH DESAIN (R-37 & R-31):
+  - Design Read: Educational 2D RPG Game UI for Grade 7 students, pixel wood-stone-nature arcade style, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+  - Palet (R-29): Inti 1 Kayu & Perkamen (#5e3a1e / #b98c5b / #f5e9cf), Inti 2 Hijau Hutan Alam (#24732d), Aksen Emas (#e69a18), Netral Bingkai Batu (#d5d9e2 / #1a120b).
+  - Ikon (R-04): Ikon Pixel-Art SVG 16x16 buatan sendiri (tanpa emoji OS di UI tombol/HUD).
+  - Tipografi (R-06): Sans-serif tebal tegas ala arcade untuk pita judul & HUD, font bersih kontras tinggi pada kotak soal panjang.
+-->
+<style>
+:root{
+  --forest-bg:#1c3322;
+  --stone-lt:#e4e7ee;
+  --stone-md:#9ca4b4;
+  --stone-dk:#586070;
+  --ink:#1a120b;
+  --wood-dk:#4a2b14;
+  --wood-md:#6e4321;
+  --wood-lt:#9b673a;
+  --tan-bg:#bd9160;
+  --parchment:#f6ebd4;
+  --parchment-bd:#8a5c32;
+  --leaf:#267830;
+  --leaf-dk:#184f1f;
+  --leaf-lt:#42a64d;
+  --gold:#e89c1c;
+  --gold-lt:#ffd05b;
+  --gold-dk:#9c5f00;
+  --crimson:#c42b2b;
+  --crimson-dk:#7a1616;
+  --focus:#ffd32a;
+  --dis-bg:#6e655b;
+  --dis-tx:#f2ece1;
+  --r-sm:4px;
+  --r-md:6px;
+  --r-lg:8px;
+}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;padding:0;
+  font-family:'Segoe UI',Tahoma,sans-serif;
+  background:var(--forest-bg);
+  color:#fff8e8;
+  overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column;
+}
+button,select,input[type="file"]{font-family:inherit;cursor:pointer}
+button{
+  border:2px solid var(--ink);
+  transition:transform .08s,filter .12s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+button:active:not(:disabled){transform:translateY(2px)}
+button:hover:not(:disabled){filter:brightness(1.07)}
+button:disabled{
+  background:var(--dis-bg)!important;
+  color:var(--dis-tx)!important;
+  border-color:var(--ink)!important;
+  box-shadow:none!important;
+  cursor:not-allowed!important;
+  opacity:1!important;
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px;
+}
+.px-ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:0}
+.px-ico svg{display:block;image-rendering:pixelated}
+
+/* STONE FRAME & WOODEN FRAME PRIMITIVES */
+.stone-frame{
+  background:var(--tan-bg);
+  border:4px solid var(--stone-lt);
+  outline:3px solid var(--ink);
+  box-shadow:inset 0 0 0 3px var(--stone-dk), 0 8px 0 rgba(16,12,8,.55);
+  border-radius:var(--r-lg);
+}
+.wood-panel{
+  background:var(--wood-md);
+  border:3px solid var(--wood-dk);
+  box-shadow:inset 0 2px 0 rgba(255,235,200,.18);
+  border-radius:var(--r-md);
+  color:#fff8e8;
+}
+.parchment-box{
+  background:var(--parchment);
+  border:3px solid var(--parchment-bd);
+  box-shadow:inset 0 2px 0 #fff;
+  border-radius:var(--r-md);
+  color:var(--ink);
+}
+
+/* GREEN FOREST RIBBON BANNER */
+.ribbon-bar{
+  position:relative;
+  background:var(--leaf);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 3px 0 var(--leaf-lt), inset 0 -3px 0 var(--leaf-dk), 0 3px 0 rgba(0,0,0,.35);
+  border-radius:var(--r-sm);
+  padding:8px 14px;
+  color:#ffffff;
+  text-shadow:0 2px 0 var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.ribbon-title{
+  margin:0;font-size:1.12rem;font-weight:900;letter-spacing:.4px;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+
+/* 3 TACTILE PIXEL-BEVEL BUTTON FAMILIES */
+.btn-gold{
+  background:var(--gold);color:var(--ink);font-weight:800;
+  border-radius:var(--r-md);padding:8px 12px;
+  box-shadow:inset 0 2px 0 var(--gold-lt), 0 3px 0 var(--gold-dk);
+}
+.btn-green{
+  background:var(--leaf);color:#ffffff;font-weight:800;
+  text-shadow:0 1px 0 var(--ink);
+  border-radius:var(--r-md);padding:8px 12px;
+  box-shadow:inset 0 2px 0 var(--leaf-lt), 0 3px 0 var(--leaf-dk);
+}
+.btn-wood{
+  background:var(--wood-md);color:#fff8e8;font-weight:700;
+  text-shadow:0 1px 0 var(--ink);
+  border-radius:var(--r-md);padding:8px 12px;
+  box-shadow:inset 0 2px 0 var(--wood-lt), 0 3px 0 var(--wood-dk);
+}
+.btn-crimson{
+  background:var(--crimson);color:#ffffff;font-weight:900;
+  text-shadow:0 1px 0 var(--ink);
+  border-radius:var(--r-md);padding:7px 11px;
+  box-shadow:inset 0 2px 0 #f26b6b, 0 3px 0 var(--crimson-dk);
+}
+.close-x{
+  min-width:36px;min-height:36px;padding:6px 10px;flex-shrink:0;
+}
+
+/* SETUP SCREEN (NATURE BACKDROP + STONE & WOOD CUSTOMIZER) */
+.screen{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background-color:var(--forest-bg);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 4px, transparent 4px, transparent 16px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0, rgba(0,0,0,.06) 4px, transparent 4px, transparent 16px);
+  z-index:20;padding:12px;overflow-y:auto;
+}
+.screen.active{display:flex}
+.setup-card{
+  max-width:960px;width:100%;padding:16px 18px;
+  display:grid;grid-template-columns:255px 1fr;gap:16px;
+  max-height:95vh;overflow-y:auto;
+}
+@media(max-width:740px){.setup-card{grid-template-columns:1fr;padding:12px}}
+.setup-header{grid-column:1/-1;flex-direction:column;text-align:center;padding:10px 14px}
+.setup-header h1{margin:0;font-size:1.25rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.setup-header p{margin:4px 0 0;font-size:.84rem;color:#e6ffe8;text-shadow:none;font-weight:600}
+.preview-box{padding:14px;display:flex;flex-direction:column;align-items:center;gap:9px}
+#previewCanvas{background:#4ea65e;border-radius:var(--r-md);border:3px solid var(--ink);box-shadow:0 3px 0 var(--wood-dk)}
+.form-section{padding:13px;display:flex;flex-direction:column;gap:9px}
+.field-group label,.field-label{display:block;font-size:.82rem;color:#3d230d;margin-bottom:4px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.text-input,textarea.text-input,select.text-input{
+  width:100%;padding:8px 11px;border-radius:var(--r-md);
+  border:2px solid var(--ink);background:#fffdf7;color:var(--ink);
+  font-size:.94rem;font-family:inherit;font-weight:600;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.08);
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  padding:6px 10px;border-radius:var(--r-md);
+  background:var(--wood-md);color:#fff8e8;
+  font-size:.78rem;font-weight:700;
+  box-shadow:inset 0 2px 0 var(--wood-lt), 0 2px 0 var(--wood-dk);
+}
+.chip.selected{
+  background:var(--gold);color:var(--ink);
+  box-shadow:inset 0 2px 0 var(--gold-lt), 0 2px 0 var(--gold-dk);
+}
+.color-dot{
+  width:28px;height:28px;border-radius:var(--r-sm);border:2px solid var(--ink);
+  box-shadow:0 2px 0 var(--wood-dk);
+}
+.color-dot.selected{outline:3px solid var(--gold);outline-offset:1px;transform:scale(1.1)}
+.start-btn{grid-column:1/-1;padding:12px 16px;font-size:1.05rem;letter-spacing:.5px;text-transform:uppercase}
+
+/* WORLD CANVAS & WOODEN/STONE HUD */
+#gameContainer{position:relative;flex:1;width:100%;height:100%;overflow:hidden;background:#0d1321}
+#gameCanvas{display:block;width:100%;height:100%}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+.hud-top{
+  position:absolute;top:10px;left:10px;right:10px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;
+  gap:8px;pointer-events:none;z-index:5;
+}
+.hud-card{
+  pointer-events:auto;
+  background:var(--wood-md);border:3px solid var(--stone-lt);outline:2px solid var(--ink);
+  box-shadow:inset 0 0 0 2px var(--wood-dk), 0 4px 0 rgba(0,0,0,.4);
+  border-radius:var(--r-md);padding:7px 11px;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+}
+.exp-bar{
+  width:136px;height:10px;background:var(--wood-dk);border:2px solid var(--ink);
+  border-radius:var(--r-sm);overflow:hidden;margin-top:3px;
+}
+.exp-fill{height:100%;background:var(--gold);box-shadow:inset 0 2px 0 var(--gold-lt);transition:width .3s}
+.stat-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--wood-dk);border:2px solid var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  padding:4px 8px;border-radius:var(--r-sm);font-weight:800;font-size:.82rem;color:#fff8e8;
+}
+.hud-actions{display:flex;flex-wrap:wrap;gap:5px;pointer-events:auto}
+.hud-btn{
+  padding:6px 9px;border-radius:var(--r-md);font-size:.78rem;
+  background:var(--wood-md);color:#fff8e8;text-shadow:0 1px 0 var(--ink);font-weight:700;
+  box-shadow:inset 0 2px 0 var(--wood-lt), 0 3px 0 var(--wood-dk);
+}
+.hud-btn.gold{
+  background:var(--gold);color:var(--ink);text-shadow:none;font-weight:800;
+  box-shadow:inset 0 2px 0 var(--gold-lt), 0 3px 0 var(--gold-dk);
+}
+.hud-btn.green{
+  background:var(--leaf);color:#ffffff;font-weight:800;
+  box-shadow:inset 0 2px 0 var(--leaf-lt), 0 3px 0 var(--leaf-dk);
+}
+.mobile-menu-btn{display:none}
+@media(max-width:760px){
+  .mobile-menu-btn{display:inline-flex}
+  .hud-actions .extra-hud{display:none}
+  .hud-actions.expanded .extra-hud{display:inline-flex}
+}
+.quest-banner{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  background:var(--parchment);color:var(--ink);
+  border:3px solid var(--wood-dk);outline:2px solid var(--ink);
+  border-radius:var(--r-md);padding:7px 14px;font-size:.84rem;font-weight:700;
+  pointer-events:none;text-align:center;z-index:5;max-width:90vw;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);
+}
+.touch-controls{position:absolute;bottom:16px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:6}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;pointer-events:auto;opacity:.88}
+.dpad button{
+  background:var(--wood-md);color:#fff8e8;border:2px solid var(--ink);border-radius:var(--r-md);
+  box-shadow:inset 0 2px 0 var(--wood-lt), 0 3px 0 var(--wood-dk);padding:0;
+}
+.dpad .empty{visibility:hidden}
+.action-right{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+.dash-touch{
+  width:58px;height:58px;border-radius:50%;background:var(--leaf);color:#fff;
+  font-weight:900;font-size:.74rem;border:3px solid var(--ink);
+  box-shadow:inset 0 2px 0 var(--leaf-lt), 0 4px 0 var(--leaf-dk);flex-direction:column;gap:2px;
+}
+.action-touch{
+  width:72px;height:72px;border-radius:50%;background:var(--gold);color:var(--ink);
+  font-weight:900;font-size:.82rem;border:3px solid var(--ink);
+  box-shadow:inset 0 2px 0 var(--gold-lt), 0 4px 0 var(--gold-dk);flex-direction:column;gap:2px;
+}
+@media(min-width:900px){.dpad,.action-right{opacity:.64}}
+
+/* MODALS (STONE OUTER FRAME + GREEN RIBBON + WOOD/PARCHMENT BODY) */
+.modal-overlay{position:fixed;inset:0;background:rgba(12,18,14,.84);display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
+.modal-overlay.open{display:flex}
+.modal-box{width:100%;max-width:820px;max-height:92vh;overflow-y:auto;padding:16px}
+.modal-header{margin-bottom:12px}
+
+.tab-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;border-bottom:3px solid var(--wood-dk);padding-bottom:10px}
+.tab-btn{
+  padding:8px 13px;border-radius:var(--r-md);background:var(--wood-md);color:#fff8e8;
+  font-weight:700;font-size:.85rem;box-shadow:inset 0 2px 0 var(--wood-lt), 0 3px 0 var(--wood-dk);
+}
+.tab-btn.active{
+  background:var(--gold);color:var(--ink);font-weight:900;
+  box-shadow:inset 0 2px 0 var(--gold-lt), 0 3px 0 var(--gold-dk);
+}
+
+.slot-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}
+@media(max-width:600px){.slot-strip{grid-template-columns:repeat(2,1fr)}}
+.slot-card{
+  background:var(--wood-dk);border:2px solid var(--ink);border-radius:var(--r-md);
+  padding:8px;text-align:center;font-size:.76rem;color:#fff8e8;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.28);
+}
+.slot-card.filled{background:#2d5228;border-color:var(--gold-lt)}
+.slot-card.pet-slot{border-color:var(--stone-lt)}
+
+.bag-cap-box{
+  padding:10px 13px;margin-bottom:10px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+}
+
+.two-col-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+@media(max-width:640px){.two-col-grid{grid-template-columns:1fr}}
+
+/* QUIZ & READING AREA (PARCHMENT FOR HIGH READABILITY) */
+.battle-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;margin-bottom:10px;flex-wrap:wrap;gap:6px;
+}
+.badge{padding:3px 9px;border-radius:var(--r-sm);font-size:.75rem;font-weight:800;border:2px solid var(--ink);color:#fff}
+.badge.pg{background:#245a8a}.badge.pg2{background:#9c4d14}.badge.match{background:#5e358c}.badge.tf{background:var(--leaf)}
+.question-box{padding:14px;font-size:1rem;line-height:1.54;margin-bottom:11px;font-weight:600}
+.svg-wrap{background:#1c2847;border:2px solid var(--ink);border-radius:var(--r-md);padding:10px;margin-bottom:10px;text-align:center}
+.options-list{display:flex;flex-direction:column;gap:8px}
+.opt-btn{
+  text-align:left;justify-content:flex-start;padding:10px 13px;border-radius:var(--r-md);
+  background:var(--parchment);color:var(--ink);font-size:.94rem;line-height:1.38;font-weight:600;
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 var(--parchment-bd);
+}
+.opt-btn:hover:not(:disabled){background:#fff8e6;border-color:var(--gold-dk)}
+.opt-btn.picked{background:var(--gold-lt);box-shadow:inset 0 2px 0 #fff, 0 3px 0 var(--gold-dk)}
+.opt-btn.correct{background:var(--leaf);color:#ffffff;box-shadow:inset 0 2px 0 var(--leaf-lt), 0 3px 0 var(--leaf-dk)}
+.opt-btn.wrong{background:var(--crimson);color:#ffffff;box-shadow:inset 0 2px 0 #f26b6b, 0 3px 0 var(--crimson-dk)}
+.opt-btn.eliminated{background:var(--dis-bg);color:var(--dis-tx);text-decoration:line-through;pointer-events:none}
+
+.scratch-wrap{display:none;padding:9px;margin-bottom:11px}.scratch-wrap.open{display:block}
+#scratchCanvas{width:100%;height:140px;background:#fffdf6;border:2px solid var(--ink);border-radius:var(--r-sm);cursor:crosshair;touch-action:none;display:block}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+@media(max-width:560px){.match-grid{grid-template-columns:1fr}}
+.match-col{display:flex;flex-direction:column;gap:7px}
+.match-card{
+  padding:9px 11px;border-radius:var(--r-md);background:var(--parchment);color:var(--ink);
+  text-align:left;font-size:.87rem;line-height:1.32;font-weight:600;
+  justify-content:space-between;box-shadow:inset 0 2px 0 #fff, 0 3px 0 var(--parchment-bd);
+}
+.match-card.active-left{background:var(--gold-lt)}
+.pair-tag{padding:2px 7px;border-radius:var(--r-sm);font-weight:800;font-size:.75rem;color:var(--ink);border:1.5px solid var(--ink);flex-shrink:0}
+.tf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf-btn{
+  padding:14px;border-radius:var(--r-md);font-size:1.05rem;font-weight:900;
+  background:var(--parchment);color:var(--ink);
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 var(--parchment-bd);
+}
+.feedback-box{margin-top:12px;padding:13px;border-radius:var(--r-md);border:3px solid var(--ink);display:none}
+.feedback-box.show{display:block}
+.feedback-box.win{background:var(--leaf);color:#ffffff}
+.feedback-box.lose{background:var(--crimson);color:#ffffff}
+.powerup-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;align-items:center}
+.pwr-btn{
+  padding:6px 10px;border-radius:var(--r-md);background:var(--wood-md);color:#fff8e8;
+  font-size:.8rem;font-weight:700;box-shadow:inset 0 2px 0 var(--wood-lt), 0 2px 0 var(--wood-dk);
+}
+
+/* CARDS IN SHOP / TAS / MISSIONS (WOOD & PARCHMENT TIERED) */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.shop-item{
+  background:var(--parchment);border:3px solid var(--wood-dk);
+  box-shadow:inset 0 2px 0 #fff, 0 3px 0 rgba(0,0,0,.28);
+  border-radius:var(--r-md);padding:11px;color:var(--ink);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.shop-item.featured{
+  grid-column:1/-1;background:#fff4d9;border-color:var(--leaf);
+  flex-direction:row;align-items:center;flex-wrap:wrap;padding:13px 15px;
+}
+.shop-item.featured>div{flex:1;min-width:210px}
+.shop-item.featured>button{min-width:170px}
+.shop-item.unlocked{border-color:var(--leaf);background:#eaf7eb}
+.shop-item h4{margin:0;color:#4a2608;font-size:.94rem;font-weight:900;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.shop-item p{margin:0;color:#3d2b1a;font-size:.8rem;line-height:1.36;font-weight:600}
+.buy-btn,.sell-btn{width:100%}
+.buy-btn{padding:8px 10px;border-radius:var(--r-md);font-weight:800;background:var(--gold);color:var(--ink);box-shadow:inset 0 2px 0 var(--gold-lt), 0 3px 0 var(--gold-dk)}
+.buy-btn.owned{background:var(--wood-md);color:#fff8e8;box-shadow:inset 0 2px 0 var(--wood-lt), 0 3px 0 var(--wood-dk)}
+.buy-btn.equipped{background:var(--leaf);color:#ffffff;box-shadow:inset 0 2px 0 var(--leaf-lt), 0 3px 0 var(--leaf-dk)}
+.sell-btn{padding:7px 10px;border-radius:var(--r-md);font-weight:800;background:var(--crimson);color:#fff;font-size:.78rem;box-shadow:inset 0 2px 0 #f26b6b, 0 2px 0 var(--crimson-dk)}
+
+.gacha-panel{padding:14px;margin-bottom:12px;text-align:center}
+.gacha-stage{
+  font-size:2.4rem;height:54px;display:flex;align-items:center;justify-content:center;
+  margin:6px 0;background:var(--wood-dk);border-radius:var(--r-md);
+  border:2px solid var(--ink);box-shadow:inset 0 2px 0 rgba(0,0,0,.35);
+}
+@keyframes shakeBox{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-4deg)}75%{transform:translateX(5px) rotate(4deg)}}
+.shaking{animation:shakeBox .16s infinite}
+@media(prefers-reduced-motion:reduce){.shaking{animation:none}*{transition:none!important}}
+
+.rarity{display:inline-block;padding:2px 7px;border-radius:var(--r-sm);font-size:.7rem;font-weight:800;border:1.5px solid var(--ink)}
+.r-common{background:#5f6975;color:#fff}.r-rare{background:#1a6ec4;color:#fff}.r-epic{background:#73329c;color:#fff}
+.r-legend{background:#d97b0b;color:#fff}.r-mythic{background:var(--gold-lt);color:var(--ink)}
+.rate-list{
+  text-align:left;background:var(--parchment);color:var(--ink);
+  border:3px solid var(--wood-dk);border-radius:var(--r-md);
+  padding:8px 11px;font-size:.79rem;max-height:205px;overflow-y:auto;font-weight:600;
+}
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #d1bfa3}
+.qmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:9px}
+.qnode-card{
+  background:var(--parchment);color:var(--ink);border:3px solid var(--wood-dk);
+  border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:6px;
+}
+.qnode-card.done{border-color:var(--leaf);background:#eaf7eb}
+.status-msg{
+  padding:8px 10px;border-radius:var(--r-md);font-size:.84rem;font-weight:800;
+  margin:6px 0;display:none;background:var(--parchment);color:var(--ink);border:2px solid var(--ink);
+}
+.status-msg.show{display:block}
+.toast{
+  position:fixed;top:74px;left:50%;transform:translateX(-50%);
+  background:var(--wood-dk);border:3px solid var(--gold);outline:2px solid var(--ink);
+  color:#fff8e8;padding:9px 16px;border-radius:var(--r-md);font-weight:800;
+  z-index:55;display:none;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.45);
+}
+
+/* MOBILE 44PX TOUCH TARGETS ONLY ON SMALL/TOUCH SCREENS */
+@media(max-width:680px),(pointer:coarse){
+  .chip,.hud-btn,.pwr-btn,.close-btn,.tab-btn,.buy-btn,.sell-btn,.opt-btn,.match-card{min-height:44px}
+  .color-dot{width:38px;height:38px}
+  .close-x{min-width:44px;min-height:44px}
+}
+</style>
+</head>
+<!-- === TEMPEL BAGIAN 2 TEPAT DI BAWAH BARIS INI === -->
+<body>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<section id="setupScreen" class="screen active" aria-labelledby="setupHeading">
+  <div class="setup-card stone-frame">
+    <div class="ribbon-bar setup-header">
+      <h1 id="setupHeading"><span class="px-ico" data-ico="leaf" data-sz="20"></span> Petualangan Belajar 2D: Game Master 10 Mapel <span class="px-ico" data-ico="leaf" data-sz="20"></span></h1>
+      <p>SBDP, B. Indonesia, BAM, PPKN, PJOK, IPS, B. Inggris, IPA, MTK &amp; Informatika. Pasang file <b>.json</b> sekali saja. (v2.5.0)</p>
+    </div>
+    <div class="preview-box wood-panel">
+      <canvas id="previewCanvas" width="150" height="150" role="img" aria-label="Pratinjau animasi karakter RPG"></canvas>
+      <div id="previewName" style="font-weight:900;font-size:1.08rem;color:var(--gold-lt);text-shadow:0 2px 0 var(--ink)">Satria</div>
+      <button class="btn-green" style="width:100%" onclick="openPackModal()"><span class="px-ico" data-ico="pack"></span> Pasang Paket Soal (.json)</button>
+      <small id="packStatusMini" style="color:#f5ead3;text-align:center;font-weight:600">Belum ada paket terpasang.</small>
+    </div>
+    <div class="form-section parchment-box">
+      <div class="field-group"><label for="charNameInput">Nama Karakter</label><input id="charNameInput" class="text-input" type="text" maxlength="14" value="Satria"/></div>
+      <div class="field-group"><span class="field-label">Pilih Mata Pelajaran &amp; Peta Dunia</span><div class="chip-row" id="subjectPicker"></div></div>
+      <div class="field-group"><span class="field-label">Pilih Versi Paket Soal</span><div class="chip-row" id="versionPicker"></div></div>
+      <div class="field-group"><span class="field-label">Warna Kulit</span><div class="chip-row" id="skinPicker"></div></div>
+      <div class="field-group"><span class="field-label">Gaya Rambut / Penutup Kepala</span><div class="chip-row" id="hairPicker"></div></div>
+      <div class="field-group"><span class="field-label">Warna Rambut &amp; Baju</span><div class="chip-row" id="hairColorPicker" style="margin-bottom:6px"></div><div class="chip-row" id="outfitPicker"></div></div>
+    </div>
+    <button class="start-btn btn-gold" onclick="startGame()"><span class="px-ico" data-ico="play" data-sz="18"></span> Mulai Petualangan</button>
+  </div>
+</section>
+
+<main id="gameContainer">
+  <canvas id="gameCanvas" role="img" aria-label="Peta dunia petualangan belajar 2D"></canvas>
+  <header class="hud-top">
+    <div class="hud-card">
+      <div>
+        <div id="hudName" style="font-weight:900;color:var(--gold-lt);font-size:.9rem;text-shadow:0 1px 0 var(--ink)">Satria (Lv.1)</div>
+        <div style="font-size:.72rem;color:#f5ead3" id="hudVer">BIND • Versi A • Penjelajah Muda</div>
+        <div class="exp-bar" aria-label="Progres EXP Level"><div class="exp-fill" id="hudExpFill" style="width:0%"></div></div>
+      </div>
+      <div class="stat-pill" title="Koin"><span class="px-ico" data-ico="coin"></span> <span id="hudCoins">0</span></div>
+      <div class="stat-pill" title="Combo"><span class="px-ico" data-ico="flame"></span> <span id="hudStreak">0</span></div>
+      <div class="stat-pill" title="Petunjuk"><span class="px-ico" data-ico="hint"></span> <span id="hudHints">0</span></div>
+      <div class="stat-pill" title="Perisai"><span class="px-ico" data-ico="shield"></span> <span id="hudShields">0</span></div>
+      <div class="stat-pill" title="Tiket Pet"><span class="px-ico" data-ico="ticket"></span> <span id="hudPetTickets">0</span></div>
+      <div class="stat-pill" title="Kristal Enchant"><span class="px-ico" data-ico="crystal"></span> <span id="hudCrystals">0</span></div>
+      <div class="stat-pill" title="Kapasitas Tas"><span class="px-ico" data-ico="bag"></span> <span id="hudBag">0/10</span></div>
+      <div class="stat-pill" title="Progres Soal"><span class="px-ico" data-ico="scroll"></span> <span id="hudProgress">0/30</span></div>
+    </div>
+    <nav class="hud-actions" id="hudNav" aria-label="Menu Utama Game">
+      <button class="hud-btn gold" onclick="openQuestionMap()"><span class="px-ico" data-ico="map"></span> Peta</button>
+      <button class="hud-btn gold" onclick="openPetGacha()"><span class="px-ico" data-ico="pet"></span> Gacha</button>
+      <button class="hud-btn gold" onclick="openTas('gear')"><span class="px-ico" data-ico="bag"></span> Tas</button>
+      <button class="hud-btn green mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileHud()" aria-expanded="false" aria-controls="hudNav"><span class="px-ico" data-ico="menu"></span> Menu</button>
+      <button class="hud-btn extra-hud" onclick="openMissions()"><span class="px-ico" data-ico="quest"></span> Misi</button>
+      <button class="hud-btn extra-hud" onclick="openShop()"><span class="px-ico" data-ico="shop"></span> Toko</button>
+      <button class="hud-btn extra-hud" onclick="openPackModal()"><span class="px-ico" data-ico="pack"></span> Paket</button>
+      <button class="hud-btn extra-hud" onclick="openReport()"><span class="px-ico" data-ico="report"></span> Rapor</button>
+      <button class="hud-btn extra-hud" onclick="openBackupModal()"><span class="px-ico" data-ico="save"></span> Backup</button>
+      <button class="hud-btn extra-hud" onclick="openSettings()"><span class="px-ico" data-ico="gear"></span> Mapel</button>
+      <button class="hud-btn extra-hud" id="bgmBtn" onclick="toggleBGM()" aria-label="Nyalakan atau matikan musik latar"><span class="px-ico" data-ico="music"></span></button>
+      <button class="hud-btn extra-hud" id="muteBtn" onclick="toggleMute()" aria-label="Matikan atau nyalakan efek suara"><span class="px-ico" data-ico="sound"></span></button>
+    </nav>
+  </header>
+  <div class="quest-banner" id="questBanner" role="status" aria-live="polite">Dekati NPC bertanda tanda seru atau peti harta karun, lalu tekan <b>SPASI / BICARA</b>!</div>
+  <div class="touch-controls">
+    <div class="dpad" role="group" aria-label="Kontrol arah karakter">
+      <div class="empty"></div><button aria-label="Gerak ke atas" ontouchstart="setTouchKey('up',true)" ontouchend="setTouchKey('up',false)" ontouchcancel="setTouchKey('up',false)" onmousedown="setTouchKey('up',true)" onmouseup="setTouchKey('up',false)" onmouseleave="setTouchKey('up',false)"><span class="px-ico" data-ico="arrowU"></span></button><div class="empty"></div>
+      <button aria-label="Gerak ke kiri" ontouchstart="setTouchKey('left',true)" ontouchend="setTouchKey('left',false)" ontouchcancel="setTouchKey('left',false)" onmousedown="setTouchKey('left',true)" onmouseup="setTouchKey('left',false)" onmouseleave="setTouchKey('left',false)"><span class="px-ico" data-ico="arrowL"></span></button><div class="empty"></div><button aria-label="Gerak ke kanan" ontouchstart="setTouchKey('right',true)" ontouchend="setTouchKey('right',false)" ontouchcancel="setTouchKey('right',false)" onmousedown="setTouchKey('right',true)" onmouseup="setTouchKey('right',false)" onmouseleave="setTouchKey('right',false)"><span class="px-ico" data-ico="arrowR"></span></button>
+      <div class="empty"></div><button aria-label="Gerak ke bawah" ontouchstart="setTouchKey('down',true)" ontouchend="setTouchKey('down',false)" ontouchcancel="setTouchKey('down',false)" onmousedown="setTouchKey('down',true)" onmouseup="setTouchKey('down',false)" onmouseleave="setTouchKey('down',false)"><span class="px-ico" data-ico="arrowD"></span></button><div class="empty"></div>
+    </div>
+    <div class="action-right">
+      <button class="dash-touch" id="dashBtn" onclick="triggerDash()" aria-label="Lari cepat Dash"><span class="px-ico" data-ico="dash"></span>DASH</button>
+      <button class="action-touch" onclick="interactNearest()" aria-label="Bicara dengan NPC atau buka peti"><span class="px-ico" data-ico="chat" data-sz="20"></span>BICARA</button>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+<div id="quizModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quizNpcTitle"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="quizNpcTitle"><span class="px-ico" data-ico="sword"></span> Tantangan</h2><button class="btn-crimson close-x" onclick="closeModal('quizModal')" aria-label="Tutup tantangan"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="battle-top wood-panel"><div><strong id="quizNumberLabel">Soal #1</strong> <span id="quizTypeBadge" class="badge pg">Pilihan Ganda</span></div><div style="font-size:.84rem;color:var(--gold-lt);font-weight:800" id="quizSessionInfo">1 / 3</div></div>
+  <div class="powerup-bar">
+    <button class="pwr-btn" id="useHintBtn" onclick="useHintPowerup()"><span class="px-ico" data-ico="hint"></span> Petunjuk (<span id="hintCountLbl">0</span>)</button>
+    <button class="pwr-btn" id="useShieldBtn" onclick="useShieldPowerup()"><span class="px-ico" data-ico="shield"></span> Perisai (<span id="shieldCountLbl">0</span>)</button>
+    <button class="pwr-btn" onclick="toggleScratchpad()"><span class="px-ico" data-ico="pen"></span> Papan Coretan</button>
+    <span id="activeShieldBadge" style="display:none;background:var(--leaf);color:#fff;padding:4px 8px;border-radius:var(--r-sm);border:2px solid var(--ink);font-size:.8rem;font-weight:800">Perisai Aktif!</span>
+    <span id="petBuffLabel" style="font-size:.8rem;color:var(--ink);font-weight:800;background:var(--gold-lt);padding:3px 7px;border-radius:var(--r-sm);border:1.5px solid var(--ink);display:none"></span>
+  </div>
+  <div class="scratch-wrap wood-panel" id="scratchWrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:.8rem;font-weight:700"><span>Papan Coretan Hitung</span><button class="btn-crimson" style="padding:4px 9px;font-size:.76rem" onclick="clearScratchpad()">Hapus</button></div>
+    <canvas id="scratchCanvas" width="660" height="140" role="img" aria-label="Papan coretan hitung"></canvas>
+  </div>
+  <div class="question-box parchment-box" id="quizQuestionText"></div>
+  <div id="quizBodyArea"></div>
+  <div class="feedback-box" id="quizFeedback">
+    <div id="feedbackTitle" style="font-weight:900;font-size:1.02rem;margin-bottom:5px"></div>
+    <div id="feedbackExplain" style="font-size:.9rem;line-height:1.46"></div>
+    <div style="margin-top:11px;text-align:right"><button class="btn-gold" style="padding:9px 16px;font-size:.94rem" id="nextQuizBtn" onclick="nextQuizStep()">Lanjut</button></div>
+  </div>
+</div></div>
+
+<div id="tasModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tasHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="tasHeading"><span class="px-ico" data-ico="bag"></span> Tas Petualang</h2><button class="btn-crimson close-x" onclick="closeModal('tasModal')" aria-label="Tutup tas"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="bag-cap-box parchment-box">
+    <div>
+      <div style="font-weight:900;font-size:.92rem;color:var(--wood-dk)">Kapasitas Tas: <span id="tasCapText">0 / 10</span> Slot</div>
+      <div style="font-size:.76rem;color:#47301b;font-weight:600">Menghitung Perlengkapan, Pet &amp; Buku Enchant (Tiket, Kristal, Petunjuk &amp; Perisai gratis slot)</div>
+    </div>
+    <button class="btn-green" id="upgradeBagTasBtn" onclick="upgradeBag()">Upgrade +5 Slot (<span id="upgradeCostTas">120</span> Koin)</button>
+  </div>
+  <div class="slot-strip" id="activeSlotsBar"></div>
+  <div class="tab-row">
+    <button class="tab-btn" id="tabGear" onclick="openTas('gear')"><span class="px-ico" data-ico="sword"></span> Perlengkapan (<span id="tasGearCount">0</span>)</button>
+    <button class="tab-btn" id="tabPets" onclick="openTas('pets')"><span class="px-ico" data-ico="pet"></span> Pet (<span id="tasPetCount">0</span>)</button>
+    <button class="tab-btn" id="tabBooks" onclick="openTas('books')"><span class="px-ico" data-ico="pack"></span> Buku Enchant (<span id="tasBookCount">0</span>)</button>
+  </div>
+  <div id="tasContent"></div>
+</div></div>
+
+<div id="petModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gachaHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="gachaHeading"><span class="px-ico" data-ico="pet"></span> Gacha Pet &amp; Buku Enchant</h2><button class="btn-crimson close-x" onclick="closeModal('petModal')" aria-label="Tutup gacha"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="two-col-grid">
+    <div class="gacha-panel parchment-box">
+      <div style="font-weight:900;color:var(--wood-dk)">Gacha Pet Eksklusif</div>
+      <div class="gacha-stage" id="petStage" aria-live="polite">🥚</div>
+      <p style="font-size:.78rem;color:#3d2b1a;margin:4px 0;font-weight:600">Butuh slot kosong di Tas (<span id="gachaBag1">0/10</span>)<br>Tiketmu: <b id="gachaTicketLbl">0</b> | Koinmu: <b id="gachaCoinsLbl1">0</b></p>
+      <button class="btn-gold" id="btnRollPet" style="width:100%" onclick="rollPetGacha()"><span class="px-ico" data-ico="ticket"></span> Putar (1 Tiket + <span id="petGachaFeeLbl">25</span> Koin)</button>
+      <div id="petGachaRes" style="margin-top:7px;font-size:.82rem;font-weight:800;min-height:20px" aria-live="polite"></div>
+    </div>
+    <div class="gacha-panel parchment-box">
+      <div style="font-weight:900;color:var(--leaf-dk)">Gacha Buku Enchant</div>
+      <div class="gacha-stage" id="bookStage" aria-live="polite">📘</div>
+      <p style="font-size:.78rem;color:#3d2b1a;margin:4px 0;font-weight:600">Butuh slot kosong di Tas (<span id="gachaBag2">0/10</span>)<br>Kristalmu: <b id="enchantCrystalLbl">0</b> | Koinmu: <b id="gachaCoinsLbl2">0</b></p>
+      <button class="btn-green" id="btnRollBook" style="width:100%" onclick="rollEnchantBookGacha()"><span class="px-ico" data-ico="crystal"></span> Gacha Buku (1 Kristal + <span id="bookGachaFeeLbl">20</span> Koin)</button>
+      <div id="enchantGachaRes" style="margin-top:7px;font-size:.82rem;font-weight:800;min-height:20px" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="two-col-grid">
+    <div><div style="font-weight:900;font-size:.84rem;color:var(--ink);margin-bottom:4px">Daftar Rarity &amp; Peluang Pet (10 Pet):</div><div class="rate-list" id="petRateList"></div></div>
+    <div><div style="font-weight:900;font-size:.84rem;color:var(--ink);margin-bottom:4px">Daftar Rarity &amp; Peluang Buku (8 Buku):</div><div class="rate-list" id="bookRateList"></div></div>
+  </div>
+  <div style="text-align:center;margin-top:10px"><button class="btn-wood" onclick="closeModal('petModal');openTas('books')"><span class="px-ico" data-ico="bag"></span> Buka Tas untuk Pasang Buku Enchant</button></div>
+</div></div>
+
+<div id="missionsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="missionsHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="missionsHeading"><span class="px-ico" data-ico="quest"></span> Misi Tantangan &amp; Lencana</h2><button class="btn-crimson close-x" onclick="closeModal('missionsModal')" aria-label="Tutup misi"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="shop-grid" id="missionsGrid"></div>
+  <h3 style="margin:14px 0 8px;color:var(--ink);font-size:1rem;font-weight:900;display:flex;align-items:center;gap:6px"><span class="px-ico" data-ico="trophy"></span> Lencana Prestasi</h3>
+  <div class="shop-grid" id="achGrid"></div>
+</div></div>
+
+<div id="packModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="packHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="packHeading"><span class="px-ico" data-ico="pack"></span> Manajer Paket Soal (.json)</h2><button class="btn-crimson close-x" onclick="closeModal('packModal')" aria-label="Tutup paket soal"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="gacha-panel parchment-box" style="text-align:left">
+    <label for="packFileInput" style="font-weight:800;color:var(--wood-dk);display:block;margin-bottom:6px">1. Pilih File Paket Soal (.json) (bisa pilih banyak sekaligus)</label>
+    <input id="packFileInput" type="file" accept=".json" multiple onchange="handlePackFiles(event)" class="text-input" style="margin-bottom:8px"/>
+    <label for="packPasteArea" style="font-weight:800;color:var(--wood-dk);display:block;margin:8px 0 4px">2. Atau Tempel Teks JSON Paket Soal di Sini:</label>
+    <textarea id="packPasteArea" class="text-input" rows="3" placeholder='{"subject":"BIND","versions":{"A":[...]}}'></textarea>
+    <button class="btn-gold" style="margin-top:6px" onclick="handlePackPaste()">Pasang Paket dari Teks</button>
+    <div id="packStatusMsg" class="status-msg" role="status" aria-live="polite"></div>
+  </div>
+  <h3 style="margin:6px 0 8px;color:var(--ink);font-size:1rem;font-weight:900">Status Paket Soal Terpasang (Tersimpan Permanen):</h3>
+  <div class="shop-grid" id="packListGrid"></div>
+</div></div>
+
+<div id="shopModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shopHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="shopHeading"><span class="px-ico" data-ico="shop"></span> Toko Pak Budi (Koin: <span id="shopCoins">0</span>)</h2><button class="btn-crimson close-x" onclick="closeModal('shopModal')" aria-label="Tutup toko"><span class="px-ico" data-ico="close"></span></button></div>
+  <p id="shopPriceNotice" class="parchment-box" style="padding:7px 11px;margin-top:0;font-size:.84rem;font-weight:800"></p>
+  <div class="shop-grid" id="shopGrid"></div>
+</div></div>
+
+<div id="qmapModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qmapTitle"><div class="modal-box stone-frame"><div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="qmapTitle"><span class="px-ico" data-ico="map"></span> Peta Misi</h2><button class="btn-crimson close-x" onclick="closeModal('qmapModal')" aria-label="Tutup peta misi"><span class="px-ico" data-ico="close"></span></button></div><div class="qmap-grid" id="qmapGrid"></div></div></div>
+<div id="reportModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reportHeading"><div class="modal-box stone-frame"><div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="reportHeading"><span class="px-ico" data-ico="report"></span> Rapor Belajar</h2><button class="btn-crimson close-x" onclick="closeModal('reportModal')" aria-label="Tutup rapor"><span class="px-ico" data-ico="close"></span></button></div><div id="reportContent"></div></div></div>
+
+<div id="backupModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="backupHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="backupHeading"><span class="px-ico" data-ico="save"></span> Backup &amp; Pulihkan Progres</h2><button class="btn-crimson close-x" onclick="closeModal('backupModal')" aria-label="Tutup backup"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="parchment-box" style="padding:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn-gold" onclick="downloadSaveFile()"><span class="px-ico" data-ico="save"></span> Unduh Save (.json)</button><button class="btn-wood" onclick="copySaveCode()">Salin Kode</button></div>
+    <label for="saveFileInput" class="field-label">Pilih File Save (.json):</label>
+    <input id="saveFileInput" type="file" accept=".json" onchange="importSaveFile(event)" class="text-input" style="margin-bottom:8px"/>
+    <label for="saveCodeArea" class="field-label">Atau Tempel Kode Progres JSON:</label>
+    <textarea id="saveCodeArea" class="text-input" rows="3" placeholder="Tempel kode progres JSON..."></textarea>
+    <div id="backupStatusMsg" class="status-msg" role="status" aria-live="polite"></div>
+    <button class="btn-green" style="margin-top:8px" onclick="importSaveText()">Muat Progres</button>
+  </div>
+</div></div>
+
+<div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsHeading"><div class="modal-box stone-frame">
+  <div class="modal-header ribbon-bar"><h2 class="ribbon-title" id="settingsHeading"><span class="px-ico" data-ico="gear"></span> Pilih Mapel &amp; Versi Soal</h2><button class="btn-crimson close-x" onclick="closeModal('settingsModal')" aria-label="Tutup pengaturan"><span class="px-ico" data-ico="close"></span></button></div>
+  <div class="parchment-box" style="padding:12px">
+    <h3 style="margin:2px 0 8px;color:var(--wood-dk);font-size:.98rem;font-weight:900">1. Pilih Mata Pelajaran (10 Peta Berbeda)</h3>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px" id="settingsSubjRow"></div>
+    <h3 style="margin:4px 0 8px;color:var(--wood-dk);font-size:.98rem;font-weight:900">2. Pilih Versi Paket Soal</h3>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px" id="settingsVerRow"></div>
+    <hr style="border-color:var(--parchment-bd)"/>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-wood" onclick="backToCustomizer()">Ubah Karakter</button>
+      <button class="btn-wood" id="motionToggleBtn" onclick="toggleMotionPause()">Jeda Animasi Latar</button>
+      <button class="btn-crimson" onclick="resetCurrentVersion()">Ulangi Progres Versi Ini</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const GAME_VERSION='2.5.0';
+
+/* CUSTOM 16x16 PIXEL-ART SVG ICON ENGINE (R-04: Tanpa Emoji OS di GUI) */
+const PX_ICONS={
+  coin:'<rect x="4" y="2" width="8" height="12" fill="#e89c1c"/><rect x="2" y="4" width="12" height="8" fill="#e89c1c"/><rect x="4" y="4" width="8" height="8" fill="#ffd05b"/><rect x="7" y="5" width="2" height="6" fill="#9c5f00"/>',
+  flame:'<rect x="7" y="1" width="2" height="3" fill="#ffd05b"/><rect x="5" y="4" width="6" height="4" fill="#ff7034"/><rect x="3" y="7" width="10" height="5" fill="#e3342f"/><rect x="5" y="12" width="6" height="2" fill="#e3342f"/><rect x="6" y="7" width="4" height="5" fill="#ffd05b"/>',
+  hint:'<rect x="5" y="2" width="6" height="7" fill="#ffd05b"/><rect x="4" y="4" width="8" height="4" fill="#fff4b8"/><rect x="6" y="9" width="4" height="3" fill="#b8bec9"/><rect x="6" y="13" width="4" height="2" fill="#586070"/>',
+  shield:'<rect x="3" y="2" width="10" height="6" fill="#4dc0b5"/><rect x="4" y="8" width="8" height="4" fill="#2e8b82"/><rect x="6" y="12" width="4" height="2" fill="#2e8b82"/><rect x="5" y="4" width="6" height="4" fill="#aef2eb"/>',
+  ticket:'<rect x="1" y="4" width="14" height="8" fill="#e89c1c"/><rect x="3" y="6" width="10" height="4" fill="#fff4b8"/><rect x="4" y="4" width="2" height="8" fill="#9c5f00"/>',
+  crystal:'<rect x="6" y="1" width="4" height="3" fill="#aef2ff"/><rect x="4" y="4" width="8" height="7" fill="#2bb8e6"/><rect x="6" y="11" width="4" height="4" fill="#1778a3"/><rect x="6" y="5" width="2" height="4" fill="#ffffff"/>',
+  bag:'<rect x="5" y="2" width="6" height="2" fill="#4a2b14"/><rect x="3" y="4" width="10" height="10" fill="#9b673a"/><rect x="4" y="5" width="8" height="4" fill="#bd9160"/><rect x="7" y="8" width="2" height="3" fill="#ffd05b"/>',
+  scroll:'<rect x="3" y="2" width="10" height="12" fill="#f6ebd4"/><rect x="2" y="2" width="12" height="3" fill="#c99e63"/><rect x="2" y="11" width="12" height="3" fill="#c99e63"/><rect x="5" y="6" width="6" height="1" fill="#6e4321"/><rect x="5" y="8" width="6" height="1" fill="#6e4321"/>',
+  map:'<rect x="2" y="3" width="4" height="10" fill="#f6ebd4"/><rect x="6" y="4" width="4" height="10" fill="#bd9160"/><rect x="10" y="3" width="4" height="10" fill="#f6ebd4"/><rect x="4" y="6" width="3" height="3" fill="#267830"/><rect x="9" y="8" width="3" height="2" fill="#c42b2b"/>',
+  pet:'<rect x="3" y="5" width="3" height="3" fill="#ffd05b"/><rect x="6" y="3" width="2" height="3" fill="#ffd05b"/><rect x="9" y="3" width="2" height="3" fill="#ffd05b"/><rect x="11" y="5" width="3" height="3" fill="#ffd05b"/><rect x="4" y="8" width="8" height="5" fill="#e89c1c"/><rect x="6" y="9" width="4" height="3" fill="#fff4b8"/>',
+  quest:'<rect x="3" y="2" width="10" height="12" fill="#bd9160"/><rect x="5" y="1" width="6" height="3" fill="#e89c1c"/><rect x="5" y="5" width="6" height="2" fill="#267830"/><rect x="5" y="8" width="6" height="2" fill="#fff8e8"/><rect x="5" y="11" width="4" height="1" fill="#fff8e8"/>',
+  shop:'<rect x="2" y="2" width="12" height="4" fill="#c42b2b"/><rect x="4" y="2" width="3" height="4" fill="#fff"/><rect x="9" y="2" width="3" height="4" fill="#fff"/><rect x="3" y="6" width="10" height="8" fill="#f6ebd4"/><rect x="6" y="9" width="4" height="5" fill="#6e4321"/>',
+  pack:'<rect x="2" y="4" width="12" height="10" fill="#9b673a"/><rect x="2" y="4" width="12" height="3" fill="#bd9160"/><rect x="7" y="4" width="2" height="10" fill="#e89c1c"/>',
+  report:'<rect x="2" y="12" width="12" height="2" fill="#fff"/><rect x="3" y="8" width="3" height="4" fill="#42a64d"/><rect x="7" y="5" width="3" height="7" fill="#ffd05b"/><rect x="11" y="2" width="3" height="10" fill="#4dc0b5"/>',
+  save:'<rect x="2" y="2" width="12" height="12" fill="#3a66b8"/><rect x="4" y="2" width="7" height="5" fill="#e4e7ee"/><rect x="4" y="9" width="8" height="5" fill="#f6ebd4"/>',
+  gear:'<rect x="6" y="2" width="4" height="12" fill="#d5d9e2"/><rect x="2" y="6" width="12" height="4" fill="#d5d9e2"/><rect x="4" y="4" width="8" height="8" fill="#9ca4b4"/><rect x="6" y="6" width="4" height="4" fill="#1a120b"/>',
+  music:'<rect x="6" y="2" width="7" height="2" fill="#ffd05b"/><rect x="6" y="2" width="2" height="9" fill="#ffd05b"/><rect x="11" y="2" width="2" height="8" fill="#ffd05b"/><rect x="3" y="9" width="4" height="4" fill="#ffd05b"/><rect x="9" y="8" width="4" height="4" fill="#ffd05b"/>',
+  sound:'<rect x="2" y="6" width="3" height="4" fill="#fff"/><rect x="5" y="4" width="3" height="8" fill="#e4e7ee"/><rect x="10" y="5" width="2" height="6" fill="#42a64d"/><rect x="13" y="3" width="2" height="10" fill="#42a64d"/>',
+  mute:'<rect x="2" y="6" width="3" height="4" fill="#fff"/><rect x="5" y="4" width="3" height="8" fill="#e4e7ee"/><rect x="10" y="5" width="2" height="2" fill="#e3342f"/><rect x="12" y="7" width="2" height="2" fill="#e3342f"/><rect x="10" y="9" width="2" height="2" fill="#e3342f"/>',
+  close:'<rect x="3" y="3" width="3" height="3" fill="#fff"/><rect x="10" y="3" width="3" height="3" fill="#fff"/><rect x="6" y="6" width="4" height="4" fill="#fff"/><rect x="3" y="10" width="3" height="3" fill="#fff"/><rect x="10" y="10" width="3" height="3" fill="#fff"/>',
+  play:'<rect x="4" y="2" width="2" height="12" fill="#1a120b"/><rect x="6" y="4" width="3" height="8" fill="#1a120b"/><rect x="9" y="6" width="3" height="4" fill="#1a120b"/>',
+  sword:'<rect x="10" y="2" width="4" height="4" fill="#aef2ff"/><rect x="8" y="4" width="4" height="4" fill="#7cd4ff"/><rect x="6" y="6" width="4" height="4" fill="#7cd4ff"/><rect x="3" y="9" width="4" height="2" fill="#e89c1c"/><rect x="2" y="11" width="3" height="3" fill="#6e4321"/>',
+  leaf:'<rect x="7" y="2" width="5" height="3" fill="#82e08d"/><rect x="4" y="5" width="8" height="5" fill="#42a64d"/><rect x="3" y="10" width="4" height="3" fill="#267830"/><rect x="2" y="12" width="2" height="2" fill="#9b673a"/>',
+  trophy:'<rect x="4" y="2" width="8" height="6" fill="#ffd05b"/><rect x="2" y="3" width="2" height="3" fill="#e89c1c"/><rect x="12" y="3" width="2" height="3" fill="#e89c1c"/><rect x="7" y="8" width="2" height="4" fill="#e89c1c"/><rect x="4" y="12" width="8" height="2" fill="#9c5f00"/>',
+  pen:'<rect x="10" y="2" width="4" height="3" fill="#e89c1c"/><rect x="7" y="5" width="4" height="4" fill="#ffd05b"/><rect x="4" y="8" width="4" height="4" fill="#ffd05b"/><rect x="2" y="12" width="3" height="2" fill="#fff"/>',
+  dash:'<rect x="8" y="1" width="4" height="5" fill="#ffd05b"/><rect x="5" y="5" width="7" height="3" fill="#ffd05b"/><rect x="4" y="8" width="5" height="3" fill="#e89c1c"/><rect x="3" y="11" width="4" height="4" fill="#ffd05b"/>',
+  chat:'<rect x="2" y="3" width="12" height="8" fill="#1a120b"/><rect x="3" y="4" width="10" height="6" fill="#fff8e8"/><rect x="4" y="11" width="3" height="2" fill="#1a120b"/><rect x="5" y="6" width="2" height="2" fill="#1a120b"/><rect x="9" y="6" width="2" height="2" fill="#1a120b"/>',
+  menu:'<rect x="2" y="3" width="12" height="2" fill="#fff"/><rect x="2" y="7" width="12" height="2" fill="#fff"/><rect x="2" y="11" width="12" height="2" fill="#fff"/>',
+  arrowU:'<rect x="7" y="3" width="2" height="10" fill="#fff"/><rect x="5" y="5" width="6" height="2" fill="#fff"/><rect x="3" y="7" width="10" height="2" fill="#fff"/>',
+  arrowD:'<rect x="7" y="3" width="2" height="10" fill="#fff"/><rect x="3" y="7" width="10" height="2" fill="#fff"/><rect x="5" y="9" width="6" height="2" fill="#fff"/>',
+  arrowL:'<rect x="3" y="7" width="10" height="2" fill="#fff"/><rect x="5" y="5" width="2" height="6" fill="#fff"/><rect x="7" y="3" width="2" height="10" fill="#fff"/>',
+  arrowR:'<rect x="3" y="7" width="10" height="2" fill="#fff"/><rect x="9" y="5" width="2" height="6" fill="#fff"/><rect x="7" y="3" width="2" height="10" fill="#fff"/>'
+};
+function px(name,sz=16){return `<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${PX_ICONS[name]||''}</svg>`;}
+function initPixelIcons(){document.querySelectorAll('.px-ico[data-ico]').forEach(el=>{el.innerHTML=px(el.dataset.ico,parseInt(el.dataset.sz||'16'));});}
+
+function rRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+function isReducedMotion(){return !!(gameState.motionPaused||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches));}
+
+const SFX={
+  ctx:null,muted:false,bgmOn:false,bgmTimer:null,bgmStep:0,
+  init(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)this.ctx=new AC();}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
+  tone(f,d,tp='sine',v=.11,dl=0){if(this.muted||!this.ctx)return;const t=this.ctx.currentTime+dl,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=tp;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+d);},
+  click(){this.tone(520,.06,'triangle',.08)},step(){this.tone(140,.04,'sine',.03)},
+  dash(){this.tone(320,.08,'sine',.09,0);this.tone(640,.1,'triangle',.08,.04)},
+  coin(){this.tone(987,.08,'square',.07,0);this.tone(1318,.16,'square',.08,.08)},
+  slime(){this.tone(420,.07,'sine',.09,0);this.tone(720,.12,'sine',.1,.06)},
+  correct(){this.tone(523,.1,'triangle',.13,0);this.tone(659,.1,'triangle',.13,.09);this.tone(784,.22,'triangle',.14,.18)},
+  wrong(){this.tone(240,.16,'sawtooth',.08,0);this.tone(175,.25,'sawtooth',.08,.15)},
+  buy(){this.tone(660,.08,'sine',.11,0);this.tone(880,.1,'sine',.11,.08);this.tone(1100,.18,'sine',.13,.16)},
+  tickSpin(){this.tone(440+Math.random()*260,.05,'square',.06)},
+  gacha(){[440,554,659,880,1046].forEach((f,i)=>this.tone(f,.12,'square',.09,i*.07))},
+  levelup(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.16,'triangle',.13,i*.1))},
+  startBGM(){if(this.bgmTimer)clearInterval(this.bgmTimer);const mel=[392,440,494,523,587,523,494,440,392,330,392,440,523,494,440,392];this.bgmTimer=setInterval(()=>{if(!this.bgmOn||this.muted||!this.ctx)return;this.tone(mel[this.bgmStep%mel.length],.18,'triangle',.025);this.bgmStep++;},320);}
+};
+function toggleMute(){SFX.muted=!SFX.muted;const el=document.getElementById('muteBtn');el.innerHTML=`<span class="px-ico">${px(SFX.muted?'mute':'sound')}</span>`;}
+function toggleBGM(){SFX.init();SFX.bgmOn=!SFX.bgmOn;document.getElementById('bgmBtn').classList.toggle('green',SFX.bgmOn);if(SFX.bgmOn)SFX.startBGM();showToast(SFX.bgmOn?'Musik latar ON':'Musik latar OFF');}
+function toggleMotionPause(){SFX.click();gameState.motionPaused=!gameState.motionPaused;saveState();const b=document.getElementById('motionToggleBtn');if(b)b.textContent=gameState.motionPaused?'Lanjutkan Animasi Latar':'Jeda Animasi Latar';showToast(gameState.motionPaused?'Animasi latar dijeda':'Animasi latar dilanjutkan');}
+function toggleMobileHud(){const n=document.getElementById('hudNav'),b=document.getElementById('mobileMenuBtn'),ex=n.classList.toggle('expanded');b.setAttribute('aria-expanded',ex?'true':'false');}
+
+let confetti=[];
+function launchConfetti(){if(isReducedMotion())return;const cc=document.getElementById('confettiCanvas');cc.width=window.innerWidth;cc.height=window.innerHeight;const cols=['#f6c445','#38c172','#4dc0b5','#ff7eb6','#74b9ff','#ff6b4a'];for(let i=0;i<75;i++)confetti.push({x:Math.random()*cc.width,y:-10-Math.random()*80,vx:(Math.random()-.5)*220,vy:160+Math.random()*220,sz:5+Math.random()*6,col:cols[i%cols.length],life:2.6});}
+function updateConfetti(dt){
+  const cc=document.getElementById('confettiCanvas'),cctx=cc.getContext('2d');
+  if(!confetti.length){if(cc.width>0)cctx.clearRect(0,0,cc.width,cc.height);return;}
+  if(cc.width!==window.innerWidth){cc.width=window.innerWidth;cc.height=window.innerHeight;}
+  cctx.clearRect(0,0,cc.width,cc.height);
+  confetti=confetti.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;cctx.globalAlpha=Math.min(1,p.life);cctx.fillStyle=p.col;cctx.fillRect(p.x,p.y,p.sz,p.sz*.7);return p.life>0;});
+  cctx.globalAlpha=1;
+}
+
+const SVG_PICS={
+  bind_denah:`<svg width="210" height="115" viewBox="0 0 210 115" role="img" aria-label="Denah ruang perpustakaan"><rect width="210" height="115" rx="8" fill="#172440" stroke="#7cd4ff" stroke-width="2"/><rect x="10" y="10" width="60" height="35" fill="#2e5c8a"/><text x="40" y="31" fill="#fff" font-size="9" text-anchor="middle">Rak Fiksi</text><rect x="78" y="10" width="60" height="35" fill="#2e5c8a"/><text x="108" y="31" fill="#fff" font-size="9" text-anchor="middle">Rak Sains</text><rect x="146" y="10" width="54" height="50" fill="#277a58"/><text x="173" y="38" fill="#fff" font-size="8.5" text-anchor="middle">Pojok Baca</text><rect x="10" y="65" width="75" height="34" fill="#8c5a32"/><text x="47" y="85" fill="#fff" font-size="8.5" text-anchor="middle">Meja Pustakawan</text><rect x="120" y="96" width="50" height="14" fill="#f6c445"/><text x="145" y="106" fill="#111" font-size="8" font-weight="bold" text-anchor="middle">PINTU MASUK</text></svg>`,
+  bind_gempa:`<svg width="225" height="95" viewBox="0 0 225 95" role="img" aria-label="Infografik mitigasi gempa"><rect width="225" height="95" rx="8" fill="#1b263b" stroke="#f6c445" stroke-width="2"/><rect x="8" y="10" width="66" height="75" rx="6" fill="#2b3d63"/><text x="41" y="25" fill="#f6c445" font-size="8.5" font-weight="bold" text-anchor="middle">1. MERUNDUK</text><circle cx="41" cy="44" r="7" fill="#fbd3b5"/><rect x="33" y="52" width="16" height="14" fill="#4dc0b5"/><text x="41" y="78" fill="#fff" font-size="7.5" text-anchor="middle">Lindungi Kepala</text><rect x="80" y="10" width="66" height="75" rx="6" fill="#2b3d63"/><text x="113" y="25" fill="#f6c445" font-size="8.5" font-weight="bold" text-anchor="middle">2. BERLINDUNG</text><rect x="93" y="42" width="40" height="5" fill="#c9a66b"/><rect x="95" y="47" width="4" height="20" fill="#c9a66b"/><rect x="127" y="47" width="4" height="20" fill="#c9a66b"/><circle cx="113" cy="56" r="5" fill="#fbd3b5"/><text x="113" y="78" fill="#fff" font-size="7.5" text-anchor="middle">Di Bawah Meja</text><rect x="152" y="10" width="66" height="75" rx="6" fill="#2b3d63"/><text x="185" y="25" fill="#38c172" font-size="8.5" font-weight="bold" text-anchor="middle">3. EVAKUASI</text><circle cx="185" cy="48" r="11" fill="#38c172"/><text x="185" y="51" fill="#111" font-size="8" font-weight="bold" text-anchor="middle">AMAN</text><text x="185" y="78" fill="#fff" font-size="7.5" text-anchor="middle">Ke Lapangan</text></svg>`,
+  bind_taman:`<svg width="165" height="90" viewBox="0 0 165 90" role="img" aria-label="Ilustrasi taman sekolah"><rect width="165" height="90" rx="8" fill="#2d6a4f"/><path d="M15 80 Q80 45 145 25" stroke="#c9a66b" stroke-width="14" fill="none"/><circle cx="35" cy="28" r="13" fill="#52b788"/><circle cx="130" cy="65" r="14" fill="#40916c"/><rect x="108" y="15" width="36" height="12" rx="3" fill="#8c5a32"/><circle cx="65" cy="25" r="4" fill="#ff7eb6"/><circle cx="80" cy="65" r="4" fill="#f6c445"/></svg>`,
+  planting:`<svg width="150" height="95" viewBox="0 0 150 95" role="img" aria-label="Ilustrasi menanam pohon"><rect width="150" height="65" fill="#87ceeb"/><rect y="65" width="150" height="30" fill="#6b4423"/><circle cx="125" cy="20" r="11" fill="#f6c445"/><rect x="71" y="42" width="8" height="28" fill="#5e3a1e"/><circle cx="75" cy="35" r="16" fill="#2ecc71"/><circle cx="40" cy="44" r="7" fill="#fbd3b5"/><rect x="35" y="51" width="10" height="16" fill="#3498db"/></svg>`,
+  candi:`<svg width="150" height="95" viewBox="0 0 150 95" role="img" aria-label="Ilustrasi bangunan candi"><rect width="150" height="72" fill="#2b3f66"/><rect y="72" width="150" height="23" fill="#4ea85d"/><rect x="30" y="62" width="90" height="12" fill="#7f8c8d"/><rect x="42" y="48" width="66" height="14" fill="#95a5a6"/><rect x="54" y="34" width="42" height="14" fill="#7f8c8d"/><polygon points="62,34 75,10 88,34" fill="#bdc3c7"/><rect x="70" y="52" width="10" height="22" fill="#2c3e50"/></svg>`,
+  monitor:`<svg width="130" height="90" viewBox="0 0 130 90" role="img" aria-label="Gambar monitor komputer"><rect x="15" y="8" width="100" height="60" rx="6" fill="#2c3e50" stroke="#7cd4ff" stroke-width="3"/><rect x="22" y="15" width="86" height="46" fill="#1b4f72"/><circle cx="48" cy="37" r="10" fill="#f6c445"/><rect x="65" y="27" width="32" height="6" rx="2" fill="#8affd4"/><rect x="57" y="68" width="16" height="10" fill="#5d6d7e"/><rect x="38" y="78" width="54" height="6" rx="3" fill="#85929e"/></svg>`,
+  mouse:`<svg width="110" height="90" viewBox="0 0 110 90" role="img" aria-label="Gambar mouse komputer"><path d="M55 8 C55 2,70 2,70 12" fill="none" stroke="#f6c445" stroke-width="3"/><rect x="33" y="15" width="44" height="66" rx="22" fill="#34495e" stroke="#7cd4ff" stroke-width="3"/><line x1="33" y1="42" x2="77" y2="42" stroke="#7cd4ff" stroke-width="2"/><line x1="55" y1="15" x2="55" y2="42" stroke="#7cd4ff" stroke-width="2"/><rect x="52" y="22" width="6" height="14" rx="3" fill="#f6c445"/></svg>`,
+  pjok_dribble:`<svg width="160" height="95" viewBox="0 0 160 95" role="img" aria-label="Ilustrasi menggiring bola"><rect width="160" height="72" fill="#203b5c"/><rect y="72" width="160" height="23" fill="#2e8b57"/><circle cx="58" cy="22" r="8" fill="#fbd3b5"/><path d="M58 30 L56 50 L44 68 M56 50 L70 67" stroke="#f6c445" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="88" cy="67" r="8" fill="#fff" stroke="#111" stroke-width="2"/><path d="M98 67 L135 67" stroke="#f6c445" stroke-width="2.5" stroke-dasharray="4 3"/></svg>`,
+  pjok_pass:`<svg width="160" height="95" viewBox="0 0 160 95" role="img" aria-label="Ilustrasi mengumpan bola"><rect width="160" height="72" fill="#1e3554"/><rect y="72" width="160" height="23" fill="#27ae60"/><circle cx="42" cy="24" r="8" fill="#fbd3b5"/><path d="M42 32 L42 52 L32 69 M42 52 L60 66" stroke="#ff7675" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="72" cy="66" r="8" fill="#fff" stroke="#111" stroke-width="2"/><path d="M84 62 Q108 42 128 62" fill="none" stroke="#8affd4" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="132" cy="24" r="8" fill="#fbd3b5"/><path d="M132 32 L132 52 L124 69 M132 52 L140 69" stroke="#74b9ff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
+  sbdp_conductor:`<svg width="150" height="95" viewBox="0 0 150 95" role="img" aria-label="Ilustrasi dirigen memimpin musik"><rect width="150" height="95" rx="8" fill="#1f2d4d"/><circle cx="75" cy="24" r="9" fill="#fbd3b5"/><rect x="63" y="34" width="24" height="32" rx="5" fill="#111"/><path d="M63 38 L40 26 M87 38 L112 22" stroke="#fbd3b5" stroke-width="4" stroke-linecap="round"/><line x1="112" y1="22" x2="128" y2="8" stroke="#f6c445" stroke-width="2.5"/><rect x="52" y="70" width="46" height="5" fill="#8c5a32"/><rect x="72" y="75" width="6" height="16" fill="#5e3a1e"/></svg>`,
+  kodaly_do:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan mengepal bulat"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="18" y="45" width="38" height="18" rx="6" fill="#f2b88f"/><rect x="52" y="30" width="40" height="38" rx="14" fill="#fbd3b5" stroke="#c9855b" stroke-width="2.5"/><line x1="62" y1="42" x2="86" y2="42" stroke="#c9855b" stroke-width="2"/><line x1="62" y1="53" x2="86" y2="53" stroke="#c9855b" stroke-width="2"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Tangan mengepal bulat</text></svg>`,
+  kodaly_re:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan miring naik"><rect width="140" height="95" rx="8" fill="#1a2642"/><g transform="translate(70,46) rotate(-35)"><rect x="-45" y="-8" width="40" height="16" rx="5" fill="#f2b88f"/><rect x="-8" y="-11" width="50" height="18" rx="8" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/></g><path d="M98 22 L114 14" stroke="#f6c445" stroke-width="2.5"/><polygon points="116,12 108,12 113,20" fill="#f6c445"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Telapak miring naik 45°</text></svg>`,
+  kodaly_mi:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan datar horizontal"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="22" y="38" width="40" height="16" rx="5" fill="#f2b88f"/><rect x="56" y="36" width="54" height="16" rx="7" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/><line x1="25" y1="62" x2="115" y2="62" stroke="#4dc0b5" stroke-width="2" stroke-dasharray="4 3"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Telapak datar horizontal</text></svg>`,
+  kodaly_fa:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan jempol ke bawah"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="20" y="28" width="35" height="16" rx="5" fill="#f2b88f"/><rect x="52" y="22" width="36" height="32" rx="11" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/><rect x="76" y="48" width="12" height="24" rx="6" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/><path d="M104 42 L104 68" stroke="#ff7675" stroke-width="3"/><polygon points="99,66 109,66 104,74" fill="#ff7675"/><text x="70" y="87" fill="#a6b4d4" font-size="10" text-anchor="middle">Kepalan, jempol ke bawah</text></svg>`,
+  kodaly_sol:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan telapak tegak ke dada"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="22" y="45" width="34" height="16" rx="5" fill="#f2b88f"/><rect x="54" y="18" width="20" height="48" rx="8" fill="#fbd3b5" stroke="#c9855b" stroke-width="2.5"/><rect x="74" y="36" width="12" height="18" rx="5" fill="#f2b88f"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Telapak tegak menghadap dada</text></svg>`,
+  kodaly_la:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan melengkung ke bawah"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="22" y="26" width="36" height="14" rx="5" fill="#f2b88f"/><path d="M54 26 Q85 20 88 58 L74 62 Q72 38 54 40 Z" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Tangan melengkung turun lemas</text></svg>`,
+  kodaly_si:`<svg width="140" height="95" viewBox="0 0 140 95" role="img" aria-label="Gerakan tangan telunjuk serong atas"><rect width="140" height="95" rx="8" fill="#1a2642"/><rect x="20" y="46" width="32" height="15" rx="5" fill="#f2b88f"/><rect x="48" y="36" width="32" height="28" rx="10" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/><g transform="translate(74,40) rotate(-45)"><rect x="0" y="-6" width="34" height="11" rx="5" fill="#fbd3b5" stroke="#c9855b" stroke-width="2"/></g><path d="M106 32 L118 20" stroke="#f6c445" stroke-width="2.5"/><polygon points="120,18 112,19 117,26" fill="#f6c445"/><text x="70" y="84" fill="#a6b4d4" font-size="10" text-anchor="middle">Kepalan, telunjuk serong atas</text></svg>`
+};
+
+const PACK_KEY='rpg_packs_master_v1';
+const SUBJECT_META={
+  BIND:{name:'B. Indonesia VII',topics:['Teks Deskripsi & Prosedur','Puisi Rakyat (Pantun, Syair, Gurindam)','Majas, Citraan & Kalimat']},
+  SBDP:{name:'SBDP (Seni Musik)',topics:['Paduan Suara & Vokal Group','Jenis Suara, Dirigen, Birama & Tempo','Kodály Hand Sign']},
+  BAM:{name:'BAM (Minangkabau)',topics:['Kuliner Minangkabau (Rendang, Lamang, Dadiah)','Luhak nan Tigo & Rantau','Numerasi & Evaluasi Budaya']},
+  PPKN:{name:'PPKN Kelas VII',topics:['Norma & Aturan Masyarakat','Sejarah Perumusan Pancasila & PPKI','Penerapan & Evaluasi Norma']},
+  PJOK:{name:'PJOK Kelas VII',topics:['Permainan Bola (Sepak Bola)','Atletik & Senam Lantai','Kebugaran & Perkembangan Remaja']},
+  IPS:{name:'IPS Kelas VII',topics:['Sumber Daya Alam & Pelestarian','Interaksi Wilayah & Sosial','Sejarah & Cerita Rakyat']},
+  ENG:{name:'Bahasa Inggris VII',topics:['Routine, Time & Numbers','Help, Permission & Demonstrative','Complex Choice, Match & Evaluation']},
+  IPA:{name:'IPA Kelas VII',topics:['Pengukuran & Suhu','Kalor & Pemuaian','Makhluk Hidup & Klasifikasi']},
+  MTK:{name:'Matematika VII',topics:['Persamaan Linear (PLSV)','Pertidaksamaan (PtLSV)','Perbandingan & Skala']},
+  INF:{name:'Informatika VII',topics:['Berpikir Komputasional','Informasi Digital & Search Engine','Perhitungan Data, Pers & Hardware']}
+};
+let PACKS={};
+function loadPacks(){try{const r=localStorage.getItem(PACK_KEY);if(r)PACKS=JSON.parse(r);}catch(e){}}
+function savePacks(){try{localStorage.setItem(PACK_KEY,JSON.stringify(PACKS));}catch(e){}}
+function installPackObj(pk){
+  if(!pk||!pk.subject||!pk.versions)return false;
+  const s=pk.subject.toUpperCase();
+  if(!PACKS[s])PACKS[s]={subjectName:pk.subjectName||(SUBJECT_META[s]?SUBJECT_META[s].name:s),topics:pk.topics||(SUBJECT_META[s]?SUBJECT_META[s].topics:['Materi 1','Materi 2','Materi 3']),versions:{}};
+  Object.keys(pk.versions).forEach(v=>{if(Array.isArray(pk.versions[v])&&pk.versions[v].length>0)PACKS[s].versions[v]=pk.versions[v];});
+  if(!gameState.answered[s])gameState.answered[s]={};
+  Object.keys(PACKS[s].versions).forEach(v=>{if(!gameState.answered[s][v])gameState.answered[s][v]={};});
+  savePacks();saveState();return true;
+}
+function getQ(subj,ver,id){
+  const pk=PACKS[subj];if(!pk||!pk.versions[ver]||!pk.versions[ver][id-1])return null;
+  const row=pk.versions[ver][id-1];let type='pg';
+  if(row[2]===null)type='tf';else if(Array.isArray(row[2][0]))type='match';else if(Array.isArray(row[3]))type='pg2';
+  const tps=(pk.topics||['Materi 1','Materi 2','Materi 3']);
+  return{id,type,topic:tps[row[0]]||tps[0],q:row[1],opts:(type==='pg'||type==='pg2')?row[2]:null,pairs:type==='match'?row[2].map(p=>({left:p[0],right:p[1]})):null,ans:row[3],exp:row[4],svg:row[5]||null};
+}
+
+const PET_POOL=[
+  {id:'owl',icon:'🦉',name:'Burung Hantu Bijak',rarity:'Common',rClass:'r-common',weight:22,coinB:15,expB:0,desc:'+15 Koin per benar'},
+  {id:'squirrel',icon:'🐿️',name:'Tupai Cerdas',rarity:'Common',rClass:'r-common',weight:18,coinB:12,expB:5,desc:'+12 Koin & +5 EXP per benar'},
+  {id:'fox',icon:'🦊',name:'Rubah Sejarah',rarity:'Rare',rClass:'r-rare',weight:15,coinB:0,expB:20,desc:'+20 EXP per benar'},
+  {id:'cat',icon:'🐱',name:'Kucing Inggris',rarity:'Rare',rClass:'r-rare',weight:15,coinB:20,expB:0,desc:'+20 Koin per benar'},
+  {id:'penguin',icon:'🐧',name:'Penguin Nada',rarity:'Rare',rClass:'r-rare',weight:10,coinB:10,expB:15,desc:'+10 Koin & +15 EXP per benar'},
+  {id:'panda',icon:'🐼',name:'Panda Cendekia',rarity:'Epic',rClass:'r-epic',weight:8,coinB:25,expB:15,desc:'+25 Koin & +15 EXP per benar'},
+  {id:'lion',icon:'🦁',name:'Singa Pemberani',rarity:'Epic',rClass:'r-epic',weight:6,coinB:30,expB:15,desc:'+30 Koin & +15 EXP per benar'},
+  {id:'dragon',icon:'🐉',name:'Naga Kristal',rarity:'Legendary',rClass:'r-legend',weight:3,coinB:40,expB:25,desc:'+40 Koin & +25 EXP per benar'},
+  {id:'unicorn',icon:'🦄',name:'Unicorn Emas',rarity:'Legendary',rClass:'r-legend',weight:2,coinB:45,expB:30,desc:'+45 Koin & +30 EXP per benar'},
+  {id:'phoenix',icon:'🦅',name:'Phoenix Abadi',rarity:'Mythic',rClass:'r-mythic',weight:1,coinB:55,expB:35,desc:'+55 Koin & +35 EXP per benar'}
+];
+const ENCHANT_POOL=[
+  {id:'blazing',bookName:'📕 Buku Enchant Api',name:'Aura Api',rarity:'Common',rClass:'r-common',color:'#b83a14',weight:22,desc:'Percikan api & bonus Combo +20 Koin!'},
+  {id:'frost',bookName:'📘 Buku Enchant Es',name:'Aura Es',rarity:'Common',rClass:'r-common',color:'#146c94',weight:20,desc:'Kristal salju & 25% peluang Perisai Gratis!'},
+  {id:'nature',bookName:'📗 Buku Enchant Alam',name:'Aura Alam',rarity:'Rare',rClass:'r-rare',color:'#1e6b29',weight:16,desc:'Daun melingkar & +20 EXP tiap benar!'},
+  {id:'thunder',bookName:'📒 Buku Enchant Petir',name:'Aura Petir',rarity:'Rare',rClass:'r-rare',color:'#9c5f00',weight:14,desc:'Cincin petir + Lari +25% & Magnet!'},
+  {id:'shadow',bookName:'📓 Buku Enchant Bayangan',name:'Aura Bayangan',rarity:'Epic',rClass:'r-epic',color:'#582a7a',weight:10,desc:'Aura bayangan & +35 Koin tiap benar!'},
+  {id:'rainbow',bookName:'🌈 Buku Enchant Pelangi',name:'Aura Pelangi',rarity:'Epic',rClass:'r-epic',color:'#a3265a',weight:9,desc:'Halo pelangi + +30 Koin & +30 EXP!'},
+  {id:'frostfire',bookName:'💠 Buku Frostfire',name:'Aura Frostfire',rarity:'Legendary',rClass:'r-legend',color:'#a84e05',weight:6,desc:'Api+Es berputar, Combo +25 Koin & 20% Perisai!'},
+  {id:'mythic',bookName:'🌟 Buku Enchant Mitos',name:'Aura Mitos',rarity:'Mythic',rClass:'r-mythic',color:'#8c5b00',weight:3,desc:'Mahkota emas! +45 Koin, +40 EXP, +20% Lari & Magnet!'}
+];
+const SHOP_ITEMS=[
+  {id:'hint',name:'Ramuan Petunjuk',ico:'hint',type:'consumable',price:75,desc:'Hapus opsi salah / bantu soal (Gratis slot Tas).'},
+  {id:'shield',name:'Perisai Kesempatan',ico:'shield',type:'consumable',price:110,desc:'Coba lagi gratis jika salah (Gratis slot Tas).'},
+  {id:'crystal',name:'Kristal Buku Enchant',ico:'crystal',type:'consumable',price:130,desc:'Untuk Gacha Buku Enchant (Gratis slot Tas).'},
+  {id:'petTicket',name:'Tiket Gacha Pet',ico:'ticket',type:'consumable',price:150,desc:'Untuk Gacha Pet eksklusif (Gratis slot Tas).'},
+  {id:'doubleCoin',name:'Jimat 2x Koin (5 Soal)',ico:'coin',type:'buff',price:160,desc:'Gandakan semua Koin hadiah untuk 5 jawaban benar!'},
+  {id:'turboExp',name:'Ramuan 2x EXP (5 Soal)',ico:'dash',type:'buff',price:140,desc:'Gandakan semua EXP untuk 5 jawaban benar!'},
+  {id:'mysteryBox',name:'Kotak Kejutan Pak Budi',ico:'pack',type:'mystery',price:180,desc:'Buka langsung di Toko untuk hadiah acak seru!'},
+  {id:'boots',name:'Sepatu Kilat',ico:'dash',type:'gear',price:220,desc:'Kecepatan lari +35% di semua peta!'},
+  {id:'hat',name:'Topi Sarjana',ico:'scroll',type:'gear',price:280,desc:'Dipakai di kepala! Bonus +20 Koin tiap benar.'},
+  {id:'magnet',name:'Magnet Koin',ico:'coin',type:'gear',price:350,desc:'Menarik Bintang & Slime 3x lebih jauh!'},
+  {id:'cape',name:'Jubah Bintang',ico:'leaf',type:'gear',price:420,desc:'Jubah berkilau di punggung! +20 EXP tiap benar.'},
+  {id:'armor',name:'Zirah Pelindung',ico:'shield',type:'gear',price:480,desc:'Zirah gagah + 20% peluang Perisai Gratis saat salah!'},
+  {id:'sword',name:'Pedang Cahaya',ico:'sword',type:'gear',price:550,desc:'Pedang bercahaya di tangan! +30 Koin tiap benar.'},
+  {id:'staff',name:'Tongkat Bijaksana',ico:'hint',type:'gear',price:620,desc:'Tongkat sihir di tangan! Bonus Combo +15 Koin ekstra.'},
+  {id:'crown',name:'Topi Kerajaan',ico:'trophy',type:'gear',price:750,desc:'Mahkota raja emas! +40 Koin & +25 EXP tiap benar.'}
+];
+const MISSIONS=[
+  {id:'m_q5',title:'Pelajar Rajin',desc:'Jawab 5 soal dengan benar',rc:100,rt:0,rcr:1,prog:s=>Math.min(5,s.totalCorrect),goal:5},
+  {id:'m_sl4',title:'Pemburu Slime',desc:'Tangkap 4 Slime di peta',rc:120,rt:0,rcr:1,prog:s=>Math.min(4,s.slimesCaught),goal:4},
+  {id:'m_ch3',title:'Pencari Harta',desc:'Buka 3 peti harta karun',rc:150,rt:1,rcr:0,prog:s=>Math.min(3,s.openedChests.length),goal:3},
+  {id:'m_cb5',title:'Raja Combo',desc:'Capai rekor 5x Combo benar',rc:200,rt:1,rcr:1,prog:s=>Math.min(5,s.bestStreak),goal:5},
+  {id:'m_enc',title:'Ahli Enchant',desc:'Pasangkan Buku Enchant ke Pet di Tas',rc:180,rt:1,rcr:0,prog:s=>s.ownedPets.some(p=>p.enchant)?1:0,goal:1}
+];
+const ACHIEVEMENTS=[
+  {id:'a1',title:'Langkah Pertama',desc:'Jawab 1 soal benar',check:s=>s.totalCorrect>=1},
+  {id:'a2',title:'Kolektor Pet',desc:'Miliki minimal 2 Pet dari Gacha',check:s=>s.ownedPets.length>=2},
+  {id:'a3',title:'Pet Beraura',desc:'Pasangkan Buku Enchant ke Pet',check:s=>s.ownedPets.some(p=>p.enchant)},
+  {id:'a4',title:'Kolektor Gaya',desc:'Miliki minimal 3 Perlengkapan dari Toko',check:s=>s.ownedGear.length>=3},
+  {id:'a5',title:'Tas Besar',desc:'Upgrade Kapasitas Tas minimal 2 kali',check:s=>(s.bagUpgrades||0)>=2},
+  {id:'a6',title:'Penakluk 1 Paket',desc:'Selesaikan semua soal dalam 1 paket versi',check:s=>Object.keys(PACKS).some(sub=>Object.keys(PACKS[sub].versions||{}).some(v=>Object.values((s.answered[sub]||{})[v]||{}).filter(Boolean).length>=PACKS[sub].versions[v].length))}
+];
+const SKIN_TONES=['#fbd3b5','#f2b88f','#d99566','#9e623c','#6b4024'];
+const HAIR_STYLES=[{id:'short',name:'Pendek Rapi'},{id:'spiky',name:'Gaya Jambul'},{id:'twin',name:'Kepang Dua'},{id:'hijab',name:'Kerudung'},{id:'bob',name:'Bob Panjang'}];
+const HAIR_COLORS=['#1d1d26','#5e351e','#d69738','#9e2b2b','#3a66b8','#ffffff'];
+const OUTFIT_COLORS=[{name:'Hijau',color:'#2ea861'},{name:'Biru',color:'#3374d6'},{name:'Merah',color:'#d43d3d'},{name:'Emas',color:'#d99a1e'},{name:'Ungu',color:'#7b43c4'}];
+function getRankTitle(lv){return lv>=6?'Legenda Jenius':lv===5?'Profesor Agung':lv===4?'Cendekiawan Muda':lv===3?'Kesatria Ilmu':lv===2?'Pelajar Tangguh':'Penjelajah Muda';}
+
+const SAVE_KEY='rpg_belajar_master_v1';
+let trimmedCountOnLoad=0;
+let gameState={
+  subject:'BIND',version:'A',motionPaused:false,
+  player:{name:'Satria',skin:SKIN_TONES[1],hairStyle:'short',hairColor:HAIR_COLORS[0],outfit:OUTFIT_COLORS[0].color,x:720,y:760,dir:'down',walkFrame:0},
+  coins:100,exp:0,level:1,streak:0,bestStreak:0,totalCorrect:0,slimesCaught:0,
+  bagCapacity:10,bagUpgrades:0,petRolls:0,bookRolls:0,doubleCoin:0,turboExp:0,
+  ownedGear:[],equippedGear:[],consumables:{hint:2,shield:1,petTicket:1,crystal:1},
+  ownedPets:[],activePetId:null,enchantBooks:[],answered:{},openedChests:[],collectedStars:[],claimedMissions:[]
+};
+function getPrice(base,itemId=''){let extra=0;if(itemId==='petTicket')extra=(gameState.petRolls||0)*30;if(itemId==='crystal')extra=(gameState.bookRolls||0)*25;return Math.round(((base+extra)*(1+(gameState.level-1)*.25))/5)*5;}
+function getPetGachaFee(){return Math.round(((25+(gameState.petRolls||0)*25)*(1+(gameState.level-1)*.25))/5)*5;}
+function getBookGachaFee(){return Math.round(((20+(gameState.bookRolls||0)*20)*(1+(gameState.level-1)*.25))/5)*5;}
+function getBagUpgradeCost(){return Math.round(((120+(gameState.bagUpgrades||0)*85)*(1+(gameState.level-1)*.25))/5)*5;}
+function getBagUsed(){return gameState.ownedGear.length+gameState.ownedPets.length+gameState.enchantBooks.length;}
+function enforceBagCap(){
+  let removed=0;
+  while(getBagUsed()>gameState.bagCapacity){
+    if(gameState.enchantBooks.length>0){gameState.enchantBooks.pop();removed++;}
+    else if(gameState.ownedPets.length>1){const i=gameState.ownedPets.findIndex(p=>p.id!==gameState.activePetId);gameState.ownedPets.splice(i>=0?i:gameState.ownedPets.length-1,1);removed++;}
+    else if(gameState.ownedGear.length>0){const rm=gameState.ownedGear.pop();gameState.equippedGear=gameState.equippedGear.filter(id=>id!==rm);removed++;}
+    else break;
+  }
+  if(removed>0)saveState();return removed;
+}
+function sanitizeGear(){
+  const valid=SHOP_ITEMS.filter(i=>i.type==='gear').map(i=>i.id);
+  gameState.ownedGear=gameState.ownedGear.filter(id=>valid.includes(id));
+  gameState.equippedGear=gameState.equippedGear.filter(id=>gameState.ownedGear.includes(id)).slice(0,3);
+}
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gameState));}catch(e){}}
+function mergeProgress(o){
+  if(!o||typeof o!=='object')return;
+  if(o.player)Object.assign(gameState.player,o.player);
+  if(typeof o.motionPaused==='boolean')gameState.motionPaused=o.motionPaused;
+  if(typeof o.coins==='number')gameState.coins=Math.max(gameState.coins,o.coins);
+  if(typeof o.level==='number')gameState.level=Math.max(gameState.level,o.level);
+  if(typeof o.exp==='number')gameState.exp=Math.max(gameState.exp,o.exp);
+  if(typeof o.bestStreak==='number')gameState.bestStreak=Math.max(gameState.bestStreak,o.bestStreak);
+  if(typeof o.totalCorrect==='number')gameState.totalCorrect=Math.max(gameState.totalCorrect,o.totalCorrect);
+  if(typeof o.slimesCaught==='number')gameState.slimesCaught=Math.max(gameState.slimesCaught,o.slimesCaught);
+  if(typeof o.bagCapacity==='number')gameState.bagCapacity=Math.max(10,o.bagCapacity);
+  if(typeof o.bagUpgrades==='number')gameState.bagUpgrades=Math.max(0,o.bagUpgrades);
+  if(typeof o.petRolls==='number')gameState.petRolls=Math.max(0,o.petRolls);
+  if(typeof o.bookRolls==='number')gameState.bookRolls=Math.max(0,o.bookRolls);
+  if(typeof o.doubleCoin==='number')gameState.doubleCoin=Math.max(0,o.doubleCoin);
+  if(typeof o.turboExp==='number')gameState.turboExp=Math.max(0,o.turboExp);
+  if(Array.isArray(o.ownedGear))o.ownedGear.forEach(g=>{if(!gameState.ownedGear.includes(g))gameState.ownedGear.push(g);});
+  if(Array.isArray(o.equippedGear))o.equippedGear.slice(0,3).forEach(g=>{if(!gameState.equippedGear.includes(g)&&gameState.equippedGear.length<3)gameState.equippedGear.push(g);});
+  if(Array.isArray(o.ownedPets))o.ownedPets.forEach(p=>{if(!gameState.ownedPets.some(ep=>ep.id===p.id))gameState.ownedPets.push(p);});
+  if(o.activePetId)gameState.activePetId=o.activePetId;
+  if(Array.isArray(o.enchantBooks))gameState.enchantBooks=o.enchantBooks;
+  if(Array.isArray(o.claimedMissions))gameState.claimedMissions=o.claimedMissions;
+  if(o.consumables)['hint','shield','petTicket','crystal'].forEach(k=>{if(typeof o.consumables[k]==='number')gameState.consumables[k]=Math.max(gameState.consumables[k]||0,o.consumables[k]);});
+  if(o.answered)Object.keys(o.answered).forEach(s=>{if(!gameState.answered[s])gameState.answered[s]={};Object.keys(o.answered[s]||{}).forEach(v=>{if(!gameState.answered[s][v])gameState.answered[s][v]={};Object.assign(gameState.answered[s][v],o.answered[s][v]);});});
+  if(Array.isArray(o.openedChests))o.openedChests.forEach(c=>{if(!gameState.openedChests.includes(c))gameState.openedChests.push(c);});
+  if(Array.isArray(o.collectedStars))o.collectedStars.forEach(s=>{if(!gameState.collectedStars.includes(s))gameState.collectedStars.push(s);});
+  sanitizeGear();
+}
+function loadState(){
+  loadPacks();
+  try{
+    const mr=localStorage.getItem(SAVE_KEY);
+    if(mr)mergeProgress(JSON.parse(mr));
+    else{['rpg_belajar_v4','rpg_belajar_v3','rpg_ipa7_save_v1'].forEach(k=>{const r=localStorage.getItem(k);if(r)mergeProgress(JSON.parse(r));});saveState();}
+    if(!Array.isArray(gameState.enchantBooks))gameState.enchantBooks=[];
+    if(!Array.isArray(gameState.claimedMissions))gameState.claimedMissions=[];
+    if(!gameState.bagCapacity||gameState.bagCapacity<10)gameState.bagCapacity=10;
+    if(!gameState.bagUpgrades)gameState.bagUpgrades=0;
+    sanitizeGear();
+    trimmedCountOnLoad=enforceBagCap();
+  }catch(e){}
+  const mb=document.getElementById('motionToggleBtn');if(mb)mb.textContent=gameState.motionPaused?'Lanjutkan Animasi Latar':'Jeda Animasi Latar';
+}
+<!-- === TEMPEL BAGIAN 3 TEPAT DI BAWAH BARIS INI === -->
+    const TILE=40,MAP_W=36,MAP_H=28;
+function genMap(kind){
+  const m=[];
+  for(let y=0;y<MAP_H;y++){const r=[];for(let x=0;x<MAP_W;x++){
+    if(kind==='SBDP'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(7);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:16);continue;}
+      if(x>=1&&x<=11&&y>=4&&y<=24){r.push((x===3&&y>=11&&y<=14)?2:((x===2&&y===6)||(x===4&&y===21))?3:(x===7&&y>=5&&y<=22)?(y%2===0?24:25):((x+y)%4===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=4&&y<=24){r.push((x===31&&y>=10&&y<=13)?2:(x===28&&y>=5&&y<=22)?10:14);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===14&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=17&&y<=22)){r.push((x>=14&&x<=21&&y>=17&&y<=22)?(x%2===0?24:25):10);continue;}
+      r.push((x+y)%5===0?8:6);
+    }else if(kind==='BIND'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(7);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:16);continue;}
+      if(x>=1&&x<=11&&y>=4&&y<=24){r.push((x===3&&y>=11&&y<=14)?2:((x===2&&y===6)||(x===4&&y===21))?3:(x===7&&y>=5&&y<=22)?1:((x+y)%4===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=4&&y<=24){r.push((x===31&&y>=10&&y<=13)?2:(x===28&&y>=5&&y<=22)?10:26);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===14&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=17&&y<=22)){r.push(26);continue;}
+      r.push((x+y)%5===0?8:0);
+    }else if(kind==='BAM'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(3);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:16);continue;}
+      if(x>=1&&x<=11&&y>=4&&y<=24){r.push((x===3&&y>=11&&y<=14)?2:((x===2&&y===6)||(x===4&&y===21))?3:(x===7&&y>=5&&y<=22)?1:((x+y)%4===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=4&&y<=24){r.push((x===31&&y>=10&&y<=13)?2:(x===28&&y>=5&&y<=22)?9:5);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===14&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=17&&y<=22)){r.push((x>=16&&x<=19&&y>=18&&y<=20)?10:9);continue;}
+      r.push((x+y)%5===0?8:0);
+    }else if(kind==='PPKN'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(7);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:16);continue;}
+      if(x>=1&&x<=11&&y>=4&&y<=24){r.push(((x===3&&y>=7&&y<=9)||(x===3&&y>=19&&y<=21))?3:(x===7&&y>=5&&y<=22)?1:((x+y)%4===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=4&&y<=24){r.push((x===31&&y>=11&&y<=14)?2:(x===28&&y>=5&&y<=22)?9:4);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===14&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=17&&y<=22)){r.push((x>=16&&x<=19&&y>=18&&y<=20)?16:9);continue;}
+      r.push((x+y)%5===0?8:0);
+    }else if(kind==='PJOK'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(7);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=6){r.push(((x===13||x===22||y===1)||(y===6&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:16);continue;}
+      if(x>=2&&x<=10&&y>=8&&y<=22){r.push((x>=4&&x<=8&&y>=10&&y<=20)?23:9);continue;}
+      if(x>=12&&x<=33&&y>=7&&y<=25){if(x>=14&&x<=31&&y>=9&&y<=23){r.push(x%2===0?0:22);continue;}r.push(9);continue;}
+      if((x>=17&&x<=18&&y>=6&&y<=9)||(y===15&&x>=8&&x<=14)){r.push(9);continue;}
+      r.push((x+y)%6===0?8:0);
+    }else if(kind==='IPS'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(3);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:4);continue;}
+      if(x>=1&&x<=11&&y>=3&&y<=24){r.push((x===3&&y>=6&&y<=8)?11:(x===9&&y>=12&&y<=14)?2:((x===2&&y===17)||(x===4&&y===4)||(x===10&&y===22))?3:(x===7&&y>=5&&y<=22)?1:((x+y)%5===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=3&&y<=24){r.push(x>=32?2:(x===28&&y>=5&&y<=22)?1:5);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===15&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=18&&y<=22)){r.push(9);continue;}
+      r.push((x+y)%4===0?8:0);
+    }else if(kind==='ENG'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(7);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:(x>=17&&x<=18)?10:6);continue;}
+      if(x>=1&&x<=11&&y>=4&&y<=24){r.push(((x===3&&y>=7&&y<=9)||(x===3&&y>=19&&y<=21))?7:(x===7&&y>=5&&y<=22)?9:((x+y)%4===0?8:0));continue;}
+      if(x>=24&&x<=34&&y>=4&&y<=24){r.push((x===31&&y>=11&&y<=14)?2:(x===28&&y>=5&&y<=22)?10:6);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===14&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=18&&y<=22)){r.push(9);continue;}
+      r.push((x+y)%5===0?8:0);
+    }else if(kind==='IPA'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(3);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=8){r.push(((x===13||x===22||y===1)||(y===8&&(x<17||x>18)))?7:6);continue;}
+      if(x>=1&&x<=11&&y>=3&&y<=16){r.push(((x===2&&y===5)||(x===3&&y===5)||(x===9&&y===12))?21:(x===1&&y%4===0)?7:11);continue;}
+      if(x>=24&&x<=34&&y>=3&&y<=17){r.push((x===31&&y>=11&&y<=14)?2:((x+y)%7===0&&!(x===26&&y===10)&&!(x===29&&y===7)&&!(x===32&&y===15))?3:((x*y)%11===0)?8:0);continue;}
+      if((x>=17&&x<=18&&y>=8&&y<=23)||(y>=17&&y<=18&&x>=7&&x<=29)||(x===7&&y>=7&&y<=18)||(x===28&&y>=7&&y<=18)){r.push(1);continue;}
+      if(x>=11&&x<=13&&y>=22&&y<=24){r.push(2);continue;}
+      r.push((x+y)%5===0?8:0);
+    }else if(kind==='MTK'){
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(15);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?7:16);continue;}
+      if(x>=1&&x<=11&&y>=2&&y<=12){r.push((x===4&&y>=5&&y<=7)?13:((x===2&&y===3)||(x===9&&y===4)||(x===2&&y===10))?3:12);continue;}
+      if(x>=1&&x<=13&&y>=16&&y<=26){r.push((x>=4&&x<=5&&y>=21&&y<=22)?2:((x===2&&y===18)||(x===11&&y===24)||(x===3&&y===25))?11:5);continue;}
+      if(x>=23&&x<=34&&y>=3&&y<=24){r.push(((x===26&&y>=8&&y<=12&&y!==10)||(x===30&&y>=15&&y<=19&&y!==17))?15:14);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y>=13&&y<=14&&x>=6&&x<=30)||(x===7&&y>=4&&y<=23)||(x===28&&y>=5&&y<=22)||(x>=14&&x<=21&&y>=17&&y<=22)){r.push(16);continue;}
+      r.push((x+y)%6===0?8:0);
+    }else{
+      if(x===0||y===0||x===MAP_W-1||y===MAP_H-1){r.push(19);continue;}
+      if(x>=13&&x<=22&&y>=1&&y<=7){r.push(((x===13||x===22||y===1)||(y===7&&(x<17||x>18)))?15:18);continue;}
+      if(x>=1&&x<=11&&y>=3&&y<=24){r.push((x===4&&y>=10&&y<=14)?20:((x===2&&(y===6||y===19))||(x===9&&(y===8||y===21)))?19:(x===7&&y>=5&&y<=22)?18:14);continue;}
+      if(x>=24&&x<=34&&y>=3&&y<=24){r.push((x===31&&y>=10&&y<=13)?20:((x===26&&y>=6&&y<=9)||(x===32&&y>=17&&y<=20))?15:(x===28&&y>=5&&y<=22)?18:6);continue;}
+      if((x>=17&&x<=18&&y>=7&&y<=24)||(y===15&&x>=7&&x<=28)||(y===20&&x>=7&&x<=28)||(x>=14&&x<=21&&y>=18&&y<=22)){r.push(18);continue;}
+      r.push(17);
+    }
+  }m.push(r);}return m;
+}
+function mkMap(kind,sx,sy,labels,shopPos,npcArr,chests,stars,slimes){
+  const npcs=[{id:'shop',name:'Toko Pak Budi',role:'shop',tx:shopPos[0],ty:shopPos[1],color:'#f6c445',hat:'#b83b28',zone:'Pusat Kota'},...npcArr.map((a,i)=>({id:kind+i,name:a[0],role:'quiz',qIds:a[1],tx:a[2],ty:a[3],color:a[4],hat:a[5],zone:a[6]}))];
+  return{grid:genMap(kind),spawn:{x:sx*TILE,y:sy*TILE},labels:labels.map(l=>({x:l[0]*TILE,y:l[1]*TILE,text:l[2]})),npcs,chests:chests.map((c,i)=>({id:kind+'_c'+i,tx:c[0],ty:c[1],c:c[2],h:c[3]||0,s:c[4]||0,cr:c[5]||0})),stars:stars.map((s,i)=>({id:kind+'_s'+i,tx:s[0],ty:s[1]})),slimes:slimes.map(z=>({x:z[0]*TILE,y:z[1]*TILE,vx:z[2],vy:z[3],minX:z[4]?z[4]*TILE:undefined,maxX:z[5]?z[5]*TILE:undefined,minY:z[6]?z[6]*TILE:undefined,maxY:z[7]?z[7]*TILE:undefined,color:z[8],sym:z[9],cd:0}))};
+}
+const MAPS={
+  BIND:mkMap('BIND',18,20,[[18,21.5,'PLAZA AKSARA'],[6.5,3.8,'TAMAN PUISI & CERITA'],[28.5,3.8,'PERPUSTAKAAN NUSANTARA'],[18,2.2,'BALAI PUJANGGA']],[20,19],[['Pustakawan',[1,2,3],15,20,'#e17055','#7d2d1a','Plaza Aksara'],['Kak Prosedur',[4,5,6],7,19,'#00b894','#005c4a','Taman Puisi'],['Dewi Pantun',[7,8,9],7,12,'#6c5ce7','#312399','Sudut Puisi'],['Bapak Syair',[10,11,12],7,6,'#0984e3','#034478','Pos Gurindam'],['Juri Lomba',[13,14,15],28,20,'#fdcb6e','#8f670f','Rak Buku'],['Ahli Majas',[16,17,18],28,13,'#e84393','#871b50','Ruang Baca'],['Penyair Muda',[19,20,21],28,6,'#00cec9','#006360','Balai Bahasa'],['Kak Deskripsi',[22,23,24],15,5,'#a29bfe','#483fa8','Balai Barat'],['Sastrawan',[25,26,27],20,5,'#55efc4','#0d785a','Balai Timur'],['Pujangga Agung',[28,29,30],18,3,'#f1c40f','#ad8400','Takhta Sastra']],[[2,23,45,0,0,1],[2,5,50,1,0,0],[33,5,55,0,0,1],[33,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,14],[23,14],[7,15],[28,16],[18,10],[17,5]],[[10,14,44,0,8,15,0,0,'#e17055','A'],[7,10,0,42,0,0,7,14,'#00b894','B'],[28,16,0,44,0,0,13,19,'#fdcb6e','C'],[18,9,50,0,14,21,0,0,'#f1c40f','Z']]),
+  SBDP:mkMap('SBDP',18,20,[[18,21.5,'PLAZA TUTS PIANO'],[6.5,3.8,'TAMAN PADUAN SUARA'],[28.5,3.8,'STUDIO KODALY'],[18,2.2,'TEATER ORKESTRA']],[20,19],[['Diva Sopran',[1,2,3],15,20,'#e84393','#871b50','Plaza Piano'],['Kak Vokal',[4,5,6],7,19,'#00cec9','#006360','Taman Suara'],['Alto & Bass',[7,8,9],7,12,'#6c5ce7','#312399','Aula Suara'],['Dirigen Raka',[10,11,12],7,6,'#e67e22','#7e5109','Pos Birama'],['Metronome',[13,14,15],28,20,'#0984e3','#034478','Studio Tempo'],['Zoltán Kodály',[16,17,18],28,13,'#2ecc71','#145a32','Galeri Hand Sign'],['Solmisasi',[19,20,21],28,6,'#fd79a8','#852246','Studio Nada'],['Kanon Harmoni',[22,23,24],15,5,'#a29bfe','#483fa8','Panggung Barat'],['Pencipta Lagu',[25,26,27],20,5,'#55efc4','#0d785a','Panggung Timur'],['Maestro Konser',[28,29,30],18,3,'#f1c40f','#ad8400','Podium Maestro']],[[2,23,45,0,0,1],[2,5,50,1,0,0],[33,5,55,0,0,1],[33,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,14],[23,14],[7,15],[28,16],[18,10],[17,5]],[[10,14,46,0,8,15,0,0,'#e84393','Do'],[7,10,0,42,0,0,7,14,'#00cec9','Re'],[28,16,0,44,0,0,13,19,'#f6c445','Mi'],[18,9,50,0,14,21,0,0,'#a29bfe','Sol']]),
+  BAM:mkMap('BAM',18,20,[[18,21.5,'MEDAN NAN BAPANEH'],[6.5,3.8,'LUHAK NAN TIGO'],[28.5,3.8,'PASAR KULINER'],[18,2.2,'ISTANO PAGARUYUNG']],[20,19],[['Uni Rendang',[1,2,3],15,20,'#e74c3c','#78281f','Medan Nan Bapaneh'],['Mak Lamang',[4,5,6],28,20,'#2ecc71','#145a32','Pasar Kuliner'],['Kak Dadiah',[7,8,9],28,13,'#f39c12','#7e5109','Stan Bambu'],['Datuak Tuo',[10,11,12],7,19,'#3498db','#1b4f72','Tanah Datar'],['Sutan Agam',[13,14,15],7,12,'#9b59b6','#4a235a','Luhak Agam'],['Uda Rantau',[16,17,18],7,6,'#00cec9','#006360','50 Kota'],['Puti Festival',[19,20,21],28,6,'#fd79a8','#852246','Gerbang Kuliner'],['Bundo Kanduang',[22,23,24],15,5,'#e67e22','#6b3607','Istano Barat'],['Tuanku Adat',[25,26,27],20,5,'#1abc9c','#0e6251','Istano Timur'],['Rajo Alam',[28,29,30],18,3,'#f1c40f','#ad8400','Takhta Pagaruyung']],[[2,23,45,0,0,1],[2,5,50,1,0,0],[33,5,55,0,0,1],[33,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,14],[23,14],[7,15],[28,16],[18,10],[17,5]],[[10,14,44,0,8,15,0,0,'#e74c3c','Adat'],[7,10,0,42,0,0,7,14,'#2ecc71','Luhak'],[28,16,0,44,0,0,13,19,'#f39c12','Rantau'],[18,9,50,0,14,21,0,0,'#f1c40f','Istano']]),
+  PPKN:mkMap('PPKN',18,20,[[18,21.5,'MONUMEN PANCASILA'],[6.5,3.8,'TAMAN NORMA'],[28.5,3.8,'BALAI HUKUM'],[18,2.2,'KONSTITUSI']],[20,19],[['Pak Rahmad',[1,2,3,4],15,20,'#e74c3c','#78281f','Plaza Pancasila'],['Pahlawan Muda',[5,6,7,8],15,14,'#3498db','#1b4f72','Pos Sejarah'],['Ibu Norma',[9,10,11,12],7,19,'#2ecc71','#145a32','Taman Keluarga'],['Kak Budi',[13,14,15,16],7,12,'#9b59b6','#4a235a','Taman Sekolah'],['Polisi Tertib',[17,18,19,20],7,6,'#e67e22','#7e5109','Lalu Lintas'],['Ketua OSIS',[21,22,23,24],28,20,'#1abc9c','#0e6251','Balai Siswa'],['Duta Medsos',[25,26,27,28],28,13,'#fd79a8','#852246','Masyarakat'],['Penjaga Kitab',[29,30,31,32],28,6,'#00cec9','#006360','Gedung Hukum'],['Jaksa Adil',[33,34,35,36],15,5,'#a29bfe','#483fa8','Konstitusi Barat'],['Guru PPKN',[37,38,39,40],20,5,'#55efc4','#0d785a','Konstitusi Timur'],['Hakim Agung',[41,42,43,44],18,3,'#f1c40f','#ad8400','Puncak Konstitusi']],[[2,23,45,0,0,1],[2,5,50,1,0,0],[33,5,55,0,0,1],[33,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,14],[23,14],[7,15],[28,16],[18,10],[17,5]],[[10,14,44,0,8,15,0,0,'#e74c3c','Adil'],[7,10,0,42,0,0,7,14,'#2ecc71','Norma'],[28,16,0,44,0,0,13,19,'#00cec9','Hak'],[18,9,50,0,14,21,0,0,'#f1c40f','UUD']]),
+  PJOK:mkMap('PJOK',20,16,[[22.5,10.5,'STADION SEPAK BOLA'],[22.5,24.5,'LINTASAN ATLETIK'],[6,9.3,'ARENA SENAM'],[18,2.2,'PODIUM JUARA']],[21,17],[['Kapten Bola',[1,2,3],17,16,'#2ecc71','#145a32','Lapangan Tengah'],['Striker Handal',[4,5,6],26,16,'#e74c3c','#78281f','Gawang Timur'],['Pelatih Umpan',[7,8,9],23,12,'#3498db','#1b4f72','Lapangan Utara'],['Wasit PSSI',[10,11,12],16,8,'#f1c40f','#ad8400','Garis Start'],['Sprinter Cepat',[13,14,15],29,8,'#e67e22','#7e5109','Lintasan Sprint'],['Pesenam Lantai',[16,17,18],6,14,'#9b59b6','#4a235a','Matras Senam'],['Dokter Remaja',[19,20,21],6,19,'#00cec9','#006360','Klinik'],['Instruktur Roll',[22,23,24],15,5,'#fd79a8','#852246','Podium Barat'],['Coach Fisik',[25,26,27],20,5,'#55efc4','#0d785a','Podium Timur'],['Pelatih Nasional',[28,29,30],18,3,'#f1c40f','#b8860b','Puncak Podium']],[[4,21,45,0,0,1],[4,9,50,1,0,0],[32,8,55,0,0,1],[32,24,45,0,1,0],[14,2,65,1,0,0],[21,2,65,0,0,1]],[[12,15],[22,19],[6,11],[30,15],[18,7],[17,4]],[[18,19,52,0,14,28,0,0,'#2ecc71','Gol'],[6,16,0,40,0,0,11,20,'#9b59b6','Roll'],[32,16,0,55,0,0,10,22,'#e67e22','Run'],[22,8,50,0,15,28,0,0,'#f1c40f','Fit']]),
+  IPS:mkMap('IPS',18,20,[[18,21.5,'ALUN-ALUN NUSANTARA'],[6.5,3.8,'HUTAN & TAMBANG'],[28.5,3.8,'PESISIR INTERAKSI'],[18,2.2,'CANDI SEJARAH']],[20,19],[['Penjaga Alam',[1,2,3],15,20,'#38c172','#186337','Gerbang Hutan'],['Ahli Tambang',[4,5,6],7,15,'#e67e22','#7a400a','Pertambangan'],['Polisi Hutan',[7,8,9],7,6,'#2ecc71','#136b38','Hutan Lindung'],['Ibu Tani',[10,11,12],7,20,'#fdcb6e','#966c12','Ladang Brebes'],['Saudagar Pesisir',[13,14,15],28,20,'#0984e3','#054578','Pelabuhan'],['Pendongeng',[16,17,18],28,12,'#9b59b6','#4f1e63','Pantai Sejarah'],['Arkeolog Candi',[19,20,21],28,6,'#e17055','#802c18','Pos Toponimi'],['Guru Sosiologi',[22,23,24],15,5,'#00cec9','#006360','Candi Barat'],['Pustakawan',[25,26,27],20,5,'#fd79a8','#852246','Candi Timur'],['Sejarawan Agung',[28,29,30],18,3,'#f1c40f','#ad8400','Puncak Candi']],[[2,23,45,0,0,1],[2,4,50,1,0,0],[30,4,55,0,0,1],[30,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,15],[23,15],[7,11],[28,16],[18,11],[17,5]],[[10,15,44,0,8,15,0,0,'#2ecc71','SDA'],[7,10,0,42,0,0,7,14,'#e67e22','Batu'],[28,15,0,44,0,0,13,19,'#0984e3','Niaga'],[18,10,50,0,14,21,0,0,'#f1c40f','Candi']]),
+  ENG:mkMap('ENG',18,20,[[18,21.5,'SCHOOL COURTYARD'],[6.5,3.8,'ROUTINE TOWN'],[29,3.8,'ROYAL LIBRARY'],[18,2.2,'GRAND HALL']],[20,19],[['Rina (Morning)',[1,2,3],15,20,'#e84393','#871b50','Courtyard'],['Mr. Clock',[4,5,6],7,15,'#0984e3','#034478','Routine Town'],['Doni & Rudi',[7,8,9],7,6,'#00cec9','#006360','Clock Plaza'],['Ms. Teacher',[10,11,12],7,20,'#6c5ce7','#312399','Classroom'],['Librarian Mia',[13,14,15],28,20,'#00b894','#005c4a','Library Gate'],['Coach Grammar',[16,17,18],28,12,'#fdcb6e','#8f670f','Grammar Garden'],['Lady Complex',[19,20,21],28,6,'#a29bfe','#483fa8','Royal Library'],['Sir Match',[22,23,24],15,5,'#e17055','#7d2d1a','Hall West'],['Duke Polite',[25,26,27],20,5,'#55efc4','#0d785a','Hall East'],['Headmaster Owl',[28,29,30],18,3,'#f1c445','#ad8400','Grand Throne']],[[2,23,45,0,0,1],[2,5,50,1,0,0],[33,5,55,0,0,1],[33,23,45,0,1,0],[14,3,65,1,0,0],[21,3,65,0,0,1]],[[12,14],[23,14],[7,11],[28,16],[18,10],[17,5]],[[10,14,46,0,8,15,0,0,'#e84393','ABC'],[7,10,0,42,0,0,7,13,'#0984e3','Time'],[28,16,0,44,0,0,13,19,'#00b894','Verb'],[18,9,50,0,14,21,0,0,'#f6c445','Word']]),
+  IPA:mkMap('IPA',18,19,[[18,20.3,'ALUN-ALUN SAINS'],[6.5,4.2,'LEMBAH KALOR'],[29,4.2,'HUTAN TAKSONOMI'],[18,2.2,'MENARA EVALUASI']],[20,19],[['Kak Rina',[1,2,3],16,21,'#4dc0b5','#256b64','Alun-Alun'],['Pak Termo',[4,5,6],15,16,'#38c172','#1b6e3c','Taman Tengah'],['Peri Api',[7,8,9],7,14,'#ff6b4a','#a82208','Lembah Kalor'],['Pandai Besi',[10,11,12],7,7,'#e67e22','#6b3607','Lembah Utara'],['Ilmuwan Kaca',[13,14,15],10,10,'#9b59b6','#4a1d5e','Pos Kalor'],['Penjaga Rimba',[16,17,18],28,15,'#2ecc71','#146937','Hutan Selatan'],['Ahli Fauna',[19,20,21],28,7,'#1abc9c','#0e6150','Hutan Utara'],['Ksatria Menara',[22,23,24],15,6,'#3498db','#1a4f73','Menara Lt.1'],['Cendekiawan',[25,26,27],20,6,'#a569bd','#542766','Menara Lt.2'],['Raja Sains',[28,29,30],18,3,'#f1c40f','#d48e0e','Puncak Menara']],[[4,24,40,1,0,0],[4,4,50,0,0,1],[33,4,50,0,1,0],[33,24,40,1,0,0],[14,3,60,0,0,1],[21,3,60,1,0,0]],[[12,18],[23,18],[7,11],[28,11],[18,12],[17,5]],[[10,18,45,0,8,15,0,0,'#4dc0b5','°C'],[6,12,0,40,0,0,9,15,'#ff6b4a','Q'],[26,12,40,0,25,30,0,0,'#38c172','Sel'],[18,10,50,0,15,21,0,0,'#a569bd','Atom']]),
+  MTK:mkMap('MTK',18,19,[[18,20.5,'GERBANG ALJABAR'],[6.5,3.3,'HUTAN SALJU'],[7,17.5,'GURUN RASIO'],[28.5,4.2,'KOTA SIBER'],[18,2.2,'ISTANA ANGKA']],[20,18],[['Putri Aljabar',[1,2,3],15,20,'#e84393','#8e1b53','Plaza Aljabar'],['Kapten Pecahan',[4,5,6],15,14,'#0984e3','#044980','Jembatan Barat'],['Penyihir Salju',[7,8,9],7,8,'#74b9ff','#2c5d99','Hutan Salju'],['Guru Urutan',[10,11,12],7,4,'#00cec9','#006b68','Puncak Salju'],['Saudagar Rasio',[13,14,15],7,19,'#fdcb6e','#a87414','Gurun Rasio'],['Navigator Skala',[16,17,18],9,24,'#e17055','#802d1a','Oasis Skala'],['Robot Siber',[19,20,21],28,20,'#a29bfe','#483fa8','Siber Selatan'],['Pustakawan Neon',[22,23,24],28,9,'#6c5ce7','#312399','Siber Utara'],['Ksatria Rasio',[25,26,27],20,5,'#00b894','#005e4b','Balairung'],['Raja Matematika',[28,29,30],18,3,'#f1c40f','#b8860b','Takhta Angka']],[[2,23,45,1,0,0],[2,4,50,0,0,1],[33,5,55,1,0,0],[33,22,45,0,1,0],[14,3,65,0,0,1],[21,3,65,0,1,0]],[[12,14],[24,14],[7,12],[28,15],[18,10],[18,5]],[[11,14,45,0,8,15,0,0,'#74b9ff','x'],[7,6,0,42,0,0,4,11,'#a29bfe','>='],[5,20,45,0,2,11,0,0,'#fdcb6e','1:2'],[28,13,0,48,0,0,6,19,'#e84393','pi']]),
+  INF:mkMap('INF',18,20,[[18,21.5,'DESA ALGORITMA'],[6.5,3.8,'SEARCH ENGINE'],[29,3.8,'MEDIA DIGITAL'],[18,2.2,'BENTENG CPU']],[20,19],[['Kak Kode',[1,2,3],15,20,'#00cec9','#006e6b','Dekomposisi'],['Pemandu Abstraksi',[4,5,6],15,15,'#0984e3','#034478','Simpang Rute'],['Bot Pencari',[7,8,9],7,15,'#6c5ce7','#34298f','Search Engine'],['Admin Data',[10,11,12],7,6,'#a29bfe','#49409e','Menara Server'],['Detektif Hoaks',[13,14,15],7,21,'#fd79a8','#8c2248','Cek Fakta'],['Teknisi Layar',[16,17,18],28,20,'#00b894','#005c4a','Hardware'],['Kurir Memori',[19,20,21],28,12,'#fdcb6e','#8a6310','Memori'],['Editor Berita',[22,23,24],28,6,'#e17055','#7d2d1a','Redaksi'],['Insinyur Input',[25,26,27],20,5,'#55efc4','#0d785a','Gerbang CPU'],['Master CPU',[28,29,30],18,3,'#f1c40f','#b58900','Inti Prosesor']],[[2,23,45,1,0,0],[2,4,50,0,0,1],[33,4,55,1,0,0],[33,23,45,0,1,0],[14,3,65,0,0,1],[21,3,65,0,1,0]],[[12,15],[23,15],[7,11],[28,15],[18,11],[17,5]],[[10,15,48,0,8,15,0,0,'#00cec9','01'],[7,9,0,44,0,0,7,14,'#fd79a8','Net'],[28,16,0,46,0,0,13,19,'#55efc4','Bug'],[18,10,52,0,14,21,0,0,'#74b9ff','CPU']])
+};
+function currentMap(){return MAPS[gameState.subject]||MAPS.BIND;}
+function isSolidTile(tx,ty){if(tx<0||ty<0||tx>=MAP_W||ty>=MAP_H)return true;return[2,3,7,11,13,15,19,20,21].includes(currentMap().grid[ty][tx]);}
+
+function renderSetupUI(){
+  document.getElementById('charNameInput').value=gameState.player.name;
+  document.getElementById('previewName').textContent=gameState.player.name;
+  document.getElementById('charNameInput').oninput=e=>{gameState.player.name=e.target.value.trim()||'Petualang';document.getElementById('previewName').textContent=gameState.player.name;saveState();};
+  const ic=Object.keys(PACKS).length;
+  document.getElementById('packStatusMini').textContent=ic?`${ic} Mapel terpasang permanen (Siap)`:'Belum ada paket terpasang. Klik tombol hijau di atas.';
+
+  const subEl=document.getElementById('subjectPicker');subEl.innerHTML='';
+  Object.keys(SUBJECT_META).forEach(s=>{
+    const has=!!PACKS[s]&&Object.keys(PACKS[s].versions||{}).length>0,b=document.createElement('button');
+    b.className='chip'+(gameState.subject===s?' selected':'');b.textContent=SUBJECT_META[s].name+(has?' [Siap]':'');
+    b.onclick=()=>{SFX.click();gameState.subject=s;gameState.player.x=MAPS[s].spawn.x;gameState.player.y=MAPS[s].spawn.y;if(PACKS[s]&&!PACKS[s].versions[gameState.version])gameState.version=Object.keys(PACKS[s].versions)[0]||'A';saveState();renderSetupUI();};
+    subEl.appendChild(b);
+  });
+  const verEl=document.getElementById('versionPicker');verEl.innerHTML='';
+  const vers=PACKS[gameState.subject]?Object.keys(PACKS[gameState.subject].versions):[];
+  if(!vers.length)verEl.innerHTML='<span style="color:#7a3e00;font-size:.82rem;font-weight:700">Pasang file .json untuk mapel ini lewat tombol Pasang Paket Soal (.json) di samping.</span>';
+  else vers.forEach(v=>{const done=Object.values((gameState.answered[gameState.subject]||{})[v]||{}).filter(Boolean).length,tot=PACKS[gameState.subject].versions[v].length,b=document.createElement('button');b.className='chip'+(gameState.version===v?' selected':'');b.textContent=`Versi ${v} (${done}/${tot})`;b.onclick=()=>{SFX.click();gameState.version=v;saveState();renderSetupUI();};verEl.appendChild(b);});
+
+  const skinEl=document.getElementById('skinPicker');skinEl.innerHTML='';
+  SKIN_TONES.forEach((c,i)=>{const b=document.createElement('button');b.className='color-dot'+(gameState.player.skin===c?' selected':'');b.style.background=c;b.setAttribute('aria-label',`Warna kulit ${i+1}`);b.onclick=()=>{SFX.click();gameState.player.skin=c;saveState();renderSetupUI();};skinEl.appendChild(b);});
+  const hairEl=document.getElementById('hairPicker');hairEl.innerHTML='';
+  HAIR_STYLES.forEach(h=>{const b=document.createElement('button');b.className='chip'+(gameState.player.hairStyle===h.id?' selected':'');b.textContent=h.name;b.onclick=()=>{SFX.click();gameState.player.hairStyle=h.id;saveState();renderSetupUI();};hairEl.appendChild(b);});
+  const hcEl=document.getElementById('hairColorPicker');hcEl.innerHTML='';
+  HAIR_COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='color-dot'+(gameState.player.hairColor===c?' selected':'');b.style.background=c;b.setAttribute('aria-label',`Warna rambut ${i+1}`);b.onclick=()=>{SFX.click();gameState.player.hairColor=c;saveState();renderSetupUI();};hcEl.appendChild(b);});
+  const outEl=document.getElementById('outfitPicker');outEl.innerHTML='';
+  OUTFIT_COLORS.forEach(o=>{const b=document.createElement('button');b.className='chip'+(gameState.player.outfit===o.color?' selected':'');b.innerHTML=`<span style="display:inline-block;width:10px;height:10px;border:1.5px solid #1a120b;background:${o.color};margin-right:4px" aria-hidden="true"></span>${o.name}`;b.onclick=()=>{SFX.click();gameState.player.outfit=o.color;saveState();renderSetupUI();};outEl.appendChild(b);});
+}
+
+function drawChar(c,cx,cy,sc,p,dir,fr,eq=[]){
+  c.save();c.translate(cx,cy);c.scale(sc,sc);const bob=Math.sin(fr*.25)*2,leg=Math.sin(fr*.35)*4;
+  if(eq.includes('magnet')){c.strokeStyle='rgba(246,196,69,.38)';c.lineWidth=1.5;c.beginPath();c.arc(0,2,22+(isReducedMotion()?0:Math.sin(animTick*.1)*2),0,Math.PI*2);c.stroke();}
+  if(eq.includes('armor')){c.strokeStyle='rgba(77,192,181,.55)';c.lineWidth=2;c.beginPath();c.arc(0,2,18,0,Math.PI*2);c.stroke();}
+  c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(0,18,12,5,0,0,Math.PI*2);c.fill();
+  if(eq.includes('cape')){c.fillStyle='#6c2bd9';c.beginPath();c.moveTo(-11,-3+bob);c.lineTo(11,-3+bob);c.lineTo(14,15+bob);c.lineTo(-14,15+bob);c.closePath();c.fill();c.fillStyle='#f6c445';c.fillRect(-3,4+bob,6,6);}
+  c.fillStyle='#2b3248';c.fillRect(-8,9+(fr>0?leg*.5:0),6,9);c.fillRect(2,9-(fr>0?leg*.5:0),6,9);
+  if(eq.includes('boots')){c.fillStyle='#f6c445';c.fillRect(-9,14+(fr>0?leg*.5:0),7,4);c.fillRect(2,14-(fr>0?leg*.5:0),7,4);}
+  c.fillStyle=eq.includes('armor')?'#8ca0b3':p.outfit;rRect(c,-10,-4+bob,20,15,4);c.fill();
+  c.fillStyle='#3b2413';c.fillRect(-10,6+bob,20,3);c.fillStyle='#f6c445';c.fillRect(-2,6+bob,4,3);
+  c.fillStyle=p.skin;c.fillRect(-13,-2+bob-leg*.4,4,10);c.fillRect(9,-2+bob+leg*.4,4,10);
+  if(eq.includes('sword')){c.fillStyle='#7cd4ff';c.fillRect(12,-14+bob,3,16);c.fillStyle='#f6c445';c.fillRect(10,1+bob,7,3);}
+  if(eq.includes('staff')){c.fillStyle='#8c5a32';c.fillRect(-15,-12+bob,3,22);c.fillStyle='#a29bfe';c.beginPath();c.arc(-13.5,-14+bob,4.5,0,Math.PI*2);c.fill();}
+  c.fillStyle=p.skin;c.beginPath();c.arc(0,-13+bob,11,0,Math.PI*2);c.fill();
+  if(p.hairStyle==='hijab'){c.fillStyle=p.hairColor;c.beginPath();c.arc(0,-13+bob,12.5,0,Math.PI*2);c.fill();c.fillStyle=p.skin;c.beginPath();c.arc(0,-12+bob,9.5,0,Math.PI*2);c.fill();c.fillStyle=p.hairColor;c.beginPath();c.moveTo(-11,-7+bob);c.lineTo(11,-7+bob);c.lineTo(9,4+bob);c.lineTo(-9,4+bob);c.closePath();c.fill();}
+  if(dir!=='up'){const ex=dir==='left'?-3:dir==='right'?3:0;c.fillStyle='#1b1d29';c.fillRect(-4+ex,-14+bob,2.5,3.5);c.fillRect(2+ex,-14+bob,2.5,3.5);c.fillStyle='rgba(240,100,100,.35)';c.fillRect(-7+ex,-10+bob,3,2);c.fillRect(4+ex,-10+bob,3,2);}
+  c.fillStyle=p.hairColor;
+  if(p.hairStyle==='short'){c.beginPath();c.arc(0,-16+bob,11.5,Math.PI,0);c.fill();}
+  else if(p.hairStyle==='spiky'){c.beginPath();c.moveTo(-11,-15+bob);c.lineTo(-8,-26+bob);c.lineTo(-3,-21+bob);c.lineTo(0,-28+bob);c.lineTo(4,-21+bob);c.lineTo(9,-26+bob);c.lineTo(11,-15+bob);c.closePath();c.fill();}
+  else if(p.hairStyle==='twin'){c.beginPath();c.arc(0,-16+bob,11.5,Math.PI,0);c.fill();c.fillRect(-14,-15+bob,4,14);c.fillRect(10,-15+bob,4,14);}
+  else if(p.hairStyle==='bob'){c.beginPath();c.arc(0,-15+bob,12,Math.PI,0);c.fill();c.fillRect(-12,-16+bob,4,12);c.fillRect(8,-16+bob,4,12);}
+  if(eq.includes('hat')){c.fillStyle='#1f2538';c.fillRect(-13,-24+bob,26,4);c.beginPath();c.moveTo(-15,-24+bob);c.lineTo(0,-30+bob);c.lineTo(15,-24+bob);c.lineTo(0,-20+bob);c.closePath();c.fill();c.fillStyle='#f6c445';c.fillRect(11,-24+bob,2,8);}
+  if(eq.includes('crown')){c.fillStyle='#f6c445';c.beginPath();c.moveTo(-9,-23+bob);c.lineTo(-9,-31+bob);c.lineTo(-4,-26+bob);c.lineTo(0,-33+bob);c.lineTo(4,-26+bob);c.lineTo(9,-31+bob);c.lineTo(9,-23+bob);c.closePath();c.fill();c.fillStyle='#e3342f';c.fillRect(-1.5,-28+bob,3,3);}
+  c.restore();
+}
+let previewTick=0;
+function animatePreview(){const pc=document.getElementById('previewCanvas');if(document.getElementById('setupScreen').classList.contains('active')){const pctx=pc.getContext('2d');pctx.clearRect(0,0,pc.width,pc.height);pctx.fillStyle='#4ea65e';pctx.fillRect(0,108,150,42);if(!isReducedMotion())previewTick+=.25;drawChar(pctx,75,86,2.2,gameState.player,'down',previewTick,gameState.equippedGear);}requestAnimationFrame(animatePreview);}
+
+let canvas,ctx,keys={},touchKeys={up:false,down:false,left:false,right:false},gameRunning=false,animTick=0,petPos={x:690,y:760},particles=[],floatingTexts=[],ambient=[],dashTime=0,dashCd=0,lastFocusedEl=null;
+function clearInputs(){keys={};touchKeys={up:false,down:false,left:false,right:false};}
+function getActivePet(){return gameState.ownedPets.find(p=>p.id===gameState.activePetId)||null;}
+function spawnBurst(wx,wy,col,txt=''){if(!isReducedMotion()){for(let i=0;i<14;i++){const a=(Math.PI*2*i)/14,s=45+Math.random()*65;particles.push({x:wx,y:wy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,color:col});}}if(txt)floatingTexts.push({x:wx,y:wy-12,text:txt,life:1.1,color:col});}
+function triggerDash(){if(dashCd>0||anyModalOpen()||document.getElementById('setupScreen').classList.contains('active'))return;SFX.init();SFX.dash();dashTime=.22;dashCd=2.5;spawnBurst(gameState.player.x,gameState.player.y,'#4dc0b5','DASH!');}
+function setTouchKey(d,v){touchKeys[d]=v;}
+window.addEventListener('blur',clearInputs);
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&anyModalOpen()){const om=[...document.querySelectorAll('.modal-overlay.open')];if(om.length){e.preventDefault();closeModal(om[om.length-1].id);}return;}
+  if(e.key==='Tab'&&anyModalOpen()){
+    const om=[...document.querySelectorAll('.modal-overlay.open')],tm=om[om.length-1];
+    const fb=[...tm.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)')].filter(el=>el.offsetParent!==null);
+    if(fb.length){const f=fb[0],l=fb[fb.length-1];if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus();}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus();}}
+    return;
+  }
+  const k=e.key.toLowerCase();keys[k]=true;
+  if(e.key==='Shift'&&gameRunning&&!anyModalOpen())triggerDash();
+  if((e.key===' '||e.key==='Enter'||k==='e')&&gameRunning&&!anyModalOpen()){e.preventDefault();interactNearest();}
+});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+function anyModalOpen(){return document.querySelectorAll('.modal-overlay.open').length>0;}
+
+function startGame(){
+  SFX.init();
+  if(!PACKS[gameState.subject]||!PACKS[gameState.subject].versions[gameState.version]){
+    const avail=Object.keys(PACKS).find(s=>Object.keys(PACKS[s].versions||{}).length>0);
+    if(!avail){SFX.wrong();openPackModal();showToast('Pasang minimal 1 file paket soal (.json) dulu ya.');return;}
+    gameState.subject=avail;gameState.version=Object.keys(PACKS[avail].versions)[0];
+  }
+  SFX.buy();gameState.player.name=document.getElementById('charNameInput').value.trim()||'Petualang';
+  if(isSolidTile(Math.floor(gameState.player.x/TILE),Math.floor(gameState.player.y/TILE))){gameState.player.x=currentMap().spawn.x;gameState.player.y=currentMap().spawn.y;}
+  saveState();document.getElementById('setupScreen').classList.remove('active');
+  canvas=document.getElementById('gameCanvas');ctx=canvas.getContext('2d');
+  resizeCanvas();updateHUD();
+  if(!gameRunning){window.addEventListener('resize',resizeCanvas);gameRunning=true;requestAnimationFrame(gameLoop);}
+  if(trimmedCountOnLoad>0){showToast(`${trimmedCountOnLoad} item berlebih dirapikan sesuai kapasitas Tas (${gameState.bagCapacity} slot).`);trimmedCountOnLoad=0;}
+  else showToast(`Selamat bertualang di Peta ${gameState.subject}, ${gameState.player.name}!`);
+}
+function backToCustomizer(){closeModal('settingsModal');renderSetupUI();document.getElementById('setupScreen').classList.add('active');}
+function resizeCanvas(){if(!canvas)return;const r=document.getElementById('gameContainer').getBoundingClientRect();canvas.width=r.width;canvas.height=r.height;}
+
+function updateHUD(){
+  const s=gameState.subject,v=gameState.version,done=Object.values((gameState.answered[s]||{})[v]||{}).filter(Boolean).length;
+  const tot=(PACKS[s]&&PACKS[s].versions[v])?PACKS[s].versions[v].length:30,ap=getActivePet();
+  let buffTxt='';if(gameState.doubleCoin>0)buffTxt+=` • 2xKoin(${gameState.doubleCoin})`;if(gameState.turboExp>0)buffTxt+=` • 2xEXP(${gameState.turboExp})`;
+  document.getElementById('hudName').textContent=`${gameState.player.name} (Lv.${gameState.level})`;
+  document.getElementById('hudVer').textContent=`${s} • Versi ${v} • ${getRankTitle(gameState.level)}${ap?' • '+PET_POOL.find(x=>x.id===ap.id).name:''}${buffTxt} • v${GAME_VERSION}`;
+  document.getElementById('hudExpFill').style.width=Math.min(100,Math.round((gameState.exp/(gameState.level*100))*100))+'%';
+  document.getElementById('hudCoins').textContent=gameState.coins;document.getElementById('hudStreak').textContent=gameState.streak;
+  document.getElementById('hudHints').textContent=gameState.consumables.hint;document.getElementById('hudShields').textContent=gameState.consumables.shield;
+  document.getElementById('hudPetTickets').textContent=gameState.consumables.petTicket;document.getElementById('hudCrystals').textContent=gameState.consumables.crystal;
+  document.getElementById('hudBag').textContent=`${getBagUsed()}/${gameState.bagCapacity}`;document.getElementById('hudProgress').textContent=`${done}/${tot}`;
+}
+
+let stepTimer=0;
+function updateWorld(dt){
+  updateConfetti(dt);
+  if(anyModalOpen()||document.getElementById('setupScreen').classList.contains('active'))return;
+  if(dashTime>0)dashTime-=dt;
+  if(dashCd>0){dashCd-=dt;const db=document.getElementById('dashBtn');if(db)db.disabled=dashCd>0;}
+  const ap=getActivePet(),enc=ap?ap.enchant:null;
+  let spdMul=gameState.equippedGear.includes('boots')?1.35:1;if(enc==='thunder')spdMul+=.25;if(enc==='mythic')spdMul+=.2;if(dashTime>0)spdMul*=2.2;
+  let dx=0,dy=0;
+  if(keys['arrowup']||keys['w']||touchKeys.up)dy-=1;if(keys['arrowdown']||keys['s']||touchKeys.down)dy+=1;
+  if(keys['arrowleft']||keys['a']||touchKeys.left)dx-=1;if(keys['arrowright']||keys['d']||touchKeys.right)dx+=1;
+  if(dx!==0||dy!==0){
+    const len=Math.hypot(dx,dy);dx/=len;dy/=len;
+    gameState.player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+    const spd=178*spdMul,nx=gameState.player.x+dx*spd*dt,ny=gameState.player.y+dy*spd*dt,r=12;
+    if(!isSolidTile(Math.floor((nx-r)/TILE),Math.floor((gameState.player.y-r)/TILE))&&!isSolidTile(Math.floor((nx+r)/TILE),Math.floor((gameState.player.y-r)/TILE))&&!isSolidTile(Math.floor((nx-r)/TILE),Math.floor((gameState.player.y+r)/TILE))&&!isSolidTile(Math.floor((nx+r)/TILE),Math.floor((gameState.player.y+r)/TILE)))gameState.player.x=nx;
+    if(!isSolidTile(Math.floor((gameState.player.x-r)/TILE),Math.floor((ny-r)/TILE))&&!isSolidTile(Math.floor((gameState.player.x+r)/TILE),Math.floor((ny-r)/TILE))&&!isSolidTile(Math.floor((gameState.player.x-r)/TILE),Math.floor((ny+r)/TILE))&&!isSolidTile(Math.floor((gameState.player.x+r)/TILE),Math.floor((ny+r)/TILE)))gameState.player.y=ny;
+    gameState.player.walkFrame+=dt*45;stepTimer-=dt;if(stepTimer<=0){SFX.step();stepTimer=.24;}
+    if(dashTime>0&&!isReducedMotion())particles.push({x:gameState.player.x,y:gameState.player.y+10,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.3,color:'#4dc0b5'});
+  }else gameState.player.walkFrame=0;
+
+  petPos.x+=((gameState.player.x-30)-petPos.x)*.08;petPos.y+=((gameState.player.y-18)-petPos.y)*.08;
+  if(!isReducedMotion()){
+    if(ap&&ap.enchant&&animTick%8===0){const eObj=ENCHANT_POOL.find(e=>e.id===ap.enchant);particles.push({x:petPos.x+(Math.random()-.5)*10,y:petPos.y+(Math.random()-.5)*10,vx:0,vy:-16,life:.45,color:eObj?eObj.color:'#fff'});}
+    if(ambient.length<24&&Math.random()<.35)ambient.push({x:Math.random()*MAP_W*TILE,y:Math.random()*MAP_H*TILE,vx:(Math.random()-.5)*18,vy:12+Math.random()*18,life:2+Math.random()*2});
+    ambient=ambient.filter(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;return a.life>0;});
+  }else{ambient=[];}
+
+  const m=currentMap(),hasMag=gameState.equippedGear.includes('magnet')||enc==='thunder'||enc==='mythic',pickD=hasMag?78:28;
+  m.stars.forEach(s=>{if(!gameState.collectedStars.includes(s.id)){const sx=s.tx*TILE+20,sy=s.ty*TILE+20;if(Math.hypot(gameState.player.x-sx,gameState.player.y-sy)<pickD){gameState.collectedStars.push(s.id);gameState.coins+=20;SFX.coin();spawnBurst(sx,sy,'#f6c445','+20 Koin');updateHUD();saveState();}}});
+  m.slimes.forEach(sl=>{if(sl.cd>0){sl.cd-=dt;return;}sl.x+=sl.vx*dt;sl.y+=sl.vy*dt;if(sl.minX!==undefined&&(sl.x<sl.minX||sl.x>sl.maxX))sl.vx*=-1;if(sl.minY!==undefined&&(sl.y<sl.minY||sl.y>sl.maxY))sl.vy*=-1;if(Math.hypot(gameState.player.x-sl.x,gameState.player.y-sl.y)<(hasMag?52:28)){sl.cd=15;gameState.coins+=15;gameState.slimesCaught++;SFX.slime();spawnBurst(sl.x,sl.y,sl.color,'+15 Koin');updateHUD();saveState();}});
+  particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;return p.life>0;});
+  floatingTexts=floatingTexts.filter(f=>{f.y-=28*dt;f.life-=dt;return f.life>0;});
+
+  const near=findNearestInteractable(),bn=document.getElementById('questBanner');
+  if(near){
+    if(near.kind==='npc'){
+      if(near.obj.role==='shop')bn.innerHTML=`<b>${near.obj.name}</b>: Tekan <b>SPASI / BICARA</b> untuk belanja.`;
+      else{
+        const vIds=near.obj.qIds.filter(id=>getQ(gameState.subject,gameState.version,id)!==null);
+        const ans=(gameState.answered[gameState.subject]||{})[gameState.version]||{},done=vIds.filter(id=>ans[id]).length;
+        bn.innerHTML=vIds.length?`<b>${near.obj.name}</b> (${near.obj.zone}) • Soal ${vIds[0]}–${vIds[vIds.length-1]} (${done}/${vIds.length}): Tekan <b>SPASI / BICARA</b>.`:`<b>${near.obj.name}</b> (Belum ada soal di versi ini)`;
+      }
+    }else bn.innerHTML=`<b>Peti Harta Karun</b>: Tekan <b>SPASI / BICARA</b>.`;
+  }else bn.innerHTML=`Tekan <b>SHIFT / DASH</b> untuk lari cepat. Maksimal <b>3 perlengkapan</b> bisa dipakai bersamaan.`;
+}
+
+function findNearestInteractable(){
+  const px=gameState.player.x,py=gameState.player.y,m=currentMap();let best=null,bestD=58;
+  m.npcs.forEach(n=>{const d=Math.hypot(px-(n.tx*TILE+20),py-(n.ty*TILE+20));if(d<bestD){bestD=d;best={kind:'npc',obj:n};}});
+  m.chests.forEach(c=>{if(gameState.openedChests.includes(c.id))return;const d=Math.hypot(px-(c.tx*TILE+20),py-(c.ty*TILE+20));if(d<bestD){bestD=d;best={kind:'chest',obj:c};}});
+  return best;
+}
+
+function interactNearest(){
+  SFX.init();const near=findNearestInteractable();
+  if(!near){showToast('Dekati NPC atau Peti terlebih dahulu!');return;}
+  if(near.kind==='chest'){
+    const c=near.obj;gameState.openedChests.push(c.id);gameState.coins+=c.c;let msg=`Peti dibuka! +${c.c} Koin`;
+    if(c.h){gameState.consumables.hint+=c.h;msg+=`, +${c.h} Petunjuk`;}if(c.s){gameState.consumables.shield+=c.s;msg+=`, +${c.s} Perisai`;}if(c.cr){gameState.consumables.crystal+=c.cr;msg+=`, +${c.cr} Kristal`;}
+    SFX.coin();spawnBurst(c.tx*TILE+20,c.ty*TILE+20,'#f6c445',`+${c.c} Koin`);updateHUD();saveState();showToast(msg);
+  }else{if(near.obj.role==='shop')openShop();else startNpcQuiz(near.obj);}
+}
+
+function drawActivePetOnMap(c,px,py){
+  const ap=getActivePet();if(!ap)return;
+  const info=PET_POOL.find(x=>x.id===ap.id),y=py+(isReducedMotion()?0:Math.sin(animTick*.12)*4);
+  if(ap.enchant){
+    c.save();c.translate(px,y-6);
+    if(ap.enchant==='blazing'){for(let i=0;i<5;i++){const a=(isReducedMotion()?0:animTick*.1)+i*1.25;c.fillStyle=i%2?'#ff5722':'#ffd32a';c.beginPath();c.arc(Math.cos(a)*16,Math.sin(a)*14,3.5,0,Math.PI*2);c.fill();}}
+    else if(ap.enchant==='frost'){c.strokeStyle='rgba(0,210,255,.7)';c.lineWidth=2;c.beginPath();c.arc(0,0,17,0,Math.PI*2);c.stroke();for(let i=0;i<4;i++){const a=(isReducedMotion()?0:animTick*.07)+i*1.57;c.fillStyle='#aef2ff';c.fillRect(Math.cos(a)*17-2,Math.sin(a)*17-2,4,4);}}
+    else if(ap.enchant==='nature'){for(let i=0;i<4;i++){const a=(isReducedMotion()?0:animTick*.08)+i*1.57;c.fillStyle='#2ecc71';c.beginPath();c.arc(Math.cos(a)*16,Math.sin(a)*16,4,0,Math.PI*2);c.fill();}}
+    else if(ap.enchant==='thunder'){c.strokeStyle=(animTick%8<4||isReducedMotion())?'#ffd32a':'#fff';c.lineWidth=2;c.beginPath();for(let i=0;i<=8;i++){const a=(Math.PI*2*i)/8,rr=16+(i%2)*4;if(i===0)c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);else c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.stroke();}
+    else if(ap.enchant==='shadow'){c.strokeStyle='rgba(162,155,254,.8)';c.lineWidth=3;c.beginPath();c.arc(0,0,16+(isReducedMotion()?0:Math.sin(animTick*.15)*2),0,Math.PI*2);c.stroke();}
+    else if(ap.enchant==='rainbow'){const cols=['#ff4757','#ffa502','#2ed573','#1e90ff','#9b59b6'];c.strokeStyle=cols[isReducedMotion()?0:Math.floor(animTick/6)%cols.length];c.lineWidth=3;c.beginPath();c.arc(0,0,18,0,Math.PI*2);c.stroke();}
+    else if(ap.enchant==='frostfire'){for(let i=0;i<6;i++){const a=(isReducedMotion()?0:animTick*.11)+i*1.04;c.fillStyle=i%2===0?'#ff5722':'#00d2ff';c.beginPath();c.arc(Math.cos(a)*18,Math.sin(a)*15,4,0,Math.PI*2);c.fill();}}
+    else if(ap.enchant==='mythic'){const g=c.createRadialGradient(0,0,4,0,0,24);g.addColorStop(0,'rgba(246,196,69,.75)');g.addColorStop(1,'rgba(246,196,69,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,24,0,Math.PI*2);c.fill();c.font='12px sans-serif';c.textAlign='center';c.fillText('👑',0,-16);}
+    c.restore();
+  }
+  c.font='22px sans-serif';c.textAlign='center';c.fillText(info.icon,px,y);
+}
+
+function renderWorld(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const m=currentMap(),g=m.grid;
+  let camX=Math.max(0,Math.min(MAP_W*TILE-canvas.width,gameState.player.x-canvas.width/2));
+  let camY=Math.max(0,Math.min(MAP_H*TILE-canvas.height,gameState.player.y-canvas.height/2));
+  if(MAP_W*TILE<canvas.width)camX=-(canvas.width-MAP_W*TILE)/2;if(MAP_H*TILE<canvas.height)camY=-(canvas.height-MAP_H*TILE)/2;
+  ctx.save();ctx.translate(-Math.floor(camX),-Math.floor(camY));
+  const sc=Math.max(0,Math.floor(camX/TILE)),ec=Math.min(MAP_W-1,Math.ceil((camX+canvas.width)/TILE)),sr=Math.max(0,Math.floor(camY/TILE)),er=Math.min(MAP_H-1,Math.ceil((camY+canvas.height)/TILE));
+
+  for(let y=sr;y<=er;y++)for(let x=sc;x<=ec;x++){
+    const t=g[y][x],pxx=x*TILE,pyy=y*TILE;
+    if(t===0||t===3||t===8){ctx.fillStyle=((x+y)%2===0)?'#4ea85d':'#489e56';ctx.fillRect(pxx,pyy,TILE,TILE);}
+    else if(t===1){ctx.fillStyle='#c9a66b';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#b59157';ctx.fillRect(pxx+6,pyy+8,6,4);}
+    else if(t===2){ctx.fillStyle='#2d8bd6';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(pxx+6+(isReducedMotion()?0:Math.sin(animTick*.06+x)*4),pyy+12,14,3);}
+    else if(t===4){ctx.fillStyle=((x+y)%2===0)?'#8c8275':'#7d7367';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#635b51';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===5){ctx.fillStyle=((x+y)%2===0)?'#ebd08f':'#e0c27b';ctx.fillRect(pxx,pyy,TILE,TILE);}
+    else if(t===6){ctx.fillStyle=((x+y)%2===0)?'#3d4b6e':'#34405e';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#526594';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===7){ctx.fillStyle='#2a3247';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#404c69';ctx.fillRect(pxx+2,pyy+2,TILE-4,14);}
+    else if(t===9){ctx.fillStyle=((x+y)%2===0)?'#b85d43':'#a65038';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='rgba(255,255,255,.15)';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===10){ctx.fillStyle='#a82b3b';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#f6c445';ctx.fillRect(pxx+2,pyy,3,TILE);ctx.fillRect(pxx+TILE-5,pyy,3,TILE);}
+    else if(t===11){ctx.fillStyle='#5c544d';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#f6c445';ctx.fillRect(pxx+10,pyy+12,6,6);ctx.fillStyle='#bdc3c7';ctx.fillRect(pxx+22,pyy+20,8,7);}
+    else if(t===12){ctx.fillStyle=((x+y)%2===0)?'#dceeff':'#cbe2fa';ctx.fillRect(pxx,pyy,TILE,TILE);}
+    else if(t===13){ctx.fillStyle='#74b9ff';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(pxx+8,pyy+10,16,4);}
+    else if(t===14){ctx.fillStyle=((x+y)%2===0)?'#2e2759':'#251f4a';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='rgba(108,92,231,.45)';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===15){ctx.fillStyle='#191438';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#00cec9';ctx.lineWidth=2;ctx.strokeRect(pxx+3,pyy+3,TILE-6,TILE-6);ctx.lineWidth=1;}
+    else if(t===16){ctx.fillStyle=((x+y)%2===0)?'#e8dec8':'#d6cab0';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#bfa97e';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===17){ctx.fillStyle=((x+y)%2===0)?'#125c48':'#0f4f3d';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='rgba(85,239,196,.18)';ctx.fillRect(pxx+18,pyy+18,4,4);}
+    else if(t===18){ctx.fillStyle='#b8862d';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#f6c445';ctx.fillRect(pxx+4,pyy+18,TILE-8,4);}
+    else if(t===19){ctx.fillStyle='#182238';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#00cec9';ctx.fillRect(pxx+6,pyy+8,TILE-12,5);ctx.fillStyle='#fd79a8';ctx.fillRect(pxx+6,pyy+20,8,4);}
+    else if(t===20){ctx.fillStyle='#0a3d62';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#38ada9';ctx.fillRect(pxx+8,pyy+10+(isReducedMotion()?0:Math.sin(animTick*.1+x)*4),6,14);}
+    else if(t===21){ctx.fillStyle='#e8511e';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#ffbb33';ctx.beginPath();ctx.arc(pxx+20,pyy+20,6+(isReducedMotion()?0:Math.sin(animTick*.1+x)*2),0,Math.PI*2);ctx.fill();}
+    else if(t===22){ctx.fillStyle='#3b8c4c';ctx.fillRect(pxx,pyy,TILE,TILE);}
+    else if(t===23){ctx.fillStyle=((x+y)%2===0)?'#2980b9':'#2471a3';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#5dade2';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===24){ctx.fillStyle='#f4f6f9';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#cfd6e3';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    else if(t===25){ctx.fillStyle='#1c2336';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.fillStyle='#323d5c';ctx.fillRect(pxx+4,pyy+4,TILE-8,TILE-12);}
+    else if(t===26){ctx.fillStyle=((x+y)%2===0)?'#8c5a32':'#7d4f2a';ctx.fillRect(pxx,pyy,TILE,TILE);ctx.strokeStyle='#5c381c';ctx.strokeRect(pxx,pyy,TILE,TILE);}
+    if(t===8){ctx.fillStyle='#ff7eb6';ctx.beginPath();ctx.arc(pxx+14,pyy+16,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(pxx+26,pyy+26,3.5,0,Math.PI*2);ctx.fill();}
+    if(t===3){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(pxx+20,pyy+34,14,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5e3a1e';ctx.fillRect(pxx+15,pyy+22,10,14);ctx.fillStyle=(gameState.subject==='MTK'&&x<12)?'#5ea6c7':'#246e38';ctx.beginPath();ctx.arc(pxx+20,pyy+15,16,0,Math.PI*2);ctx.fill();ctx.fillStyle=(gameState.subject==='MTK'&&x<12)?'#eef7ff':'#338f4b';ctx.beginPath();ctx.arc(pxx+17,pyy+11,11,0,Math.PI*2);ctx.fill();}
+  }
+
+  ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  m.labels.forEach(l=>{const w=ctx.measureText(l.text).width+20;ctx.fillStyle='#267830';ctx.fillRect(l.x-w/2,l.y-15,w,21);ctx.strokeStyle='#1a120b';ctx.lineWidth=2;ctx.strokeRect(l.x-w/2,l.y-15,w,21);ctx.fillStyle='#fff';ctx.fillText(l.text,l.x,l.y);});
+  m.stars.forEach(s=>{if(gameState.collectedStars.includes(s.id))return;const sy=s.ty*TILE+20+(isReducedMotion()?0:Math.sin(animTick*.08+s.tx)*4);ctx.fillStyle='#e89c1c';ctx.beginPath();ctx.arc(s.tx*TILE+20,sy,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#1a120b';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffd05b';ctx.fillRect(s.tx*TILE+17,sy-4,6,8);});
+  m.chests.forEach(c=>{const cx=c.tx*TILE+8,cy=c.ty*TILE+10,op=gameState.openedChests.includes(c.id);ctx.fillStyle=op?'#59422c':'#a86728';ctx.fillRect(cx,cy,24,18);ctx.strokeStyle='#f6c445';ctx.lineWidth=2;ctx.strokeRect(cx,cy,24,18);if(!op){ctx.fillStyle='#f6c445';ctx.fillRect(cx+10,cy+7,4,5);}});
+  m.slimes.forEach(sl=>{if(sl.cd>0)return;const b=isReducedMotion()?0:Math.abs(Math.sin(animTick*.12+sl.x*.05))*5;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(sl.x,sl.y+11,13,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=sl.color;ctx.beginPath();ctx.arc(sl.x,sl.y+4-b,13,Math.PI,0);ctx.lineTo(sl.x+13,sl.y+9-b);ctx.lineTo(sl.x-13,sl.y+9-b);ctx.closePath();ctx.fill();ctx.fillStyle='#111';ctx.fillRect(sl.x-5,sl.y-1-b,3,4);ctx.fillRect(sl.x+2,sl.y-1-b,3,4);ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.fillText(sl.sym,sl.x,sl.y-13-b);});
+  m.npcs.forEach(n=>{
+    const nx=n.tx*TILE+20,ny=n.ty*TILE+20,bob=isReducedMotion()?0:Math.sin(animTick*.07+n.tx)*2;
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(nx,ny+16,12,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=n.color;rRect(ctx,nx-10,ny-4+bob,20,16,4);ctx.fill();
+    ctx.fillStyle='#fbd3b5';ctx.beginPath();ctx.arc(nx,ny-12+bob,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#111';ctx.fillRect(nx-4,ny-13+bob,2,3);ctx.fillRect(nx+2,ny-13+bob,2,3);
+    ctx.fillStyle=n.hat;ctx.beginPath();c=ctx;c.arc(nx,ny-16+bob,11,Math.PI,0);c.fill();
+    ctx.font='bold 11px sans-serif';ctx.fillStyle='#4a2b14';const w=ctx.measureText(n.name).width+10;ctx.fillRect(nx-w/2,ny+21,w,15);ctx.strokeStyle='#1a120b';ctx.lineWidth=1;ctx.strokeRect(nx-w/2,ny+21,w,15);ctx.fillStyle='#fff8e8';ctx.fillText(n.name,nx,ny+32);
+    if(n.role==='shop'){ctx.fillStyle='#e89c1c';ctx.fillRect(nx-16,ny-40+bob,32,14);ctx.strokeRect(nx-16,ny-40+bob,32,14);ctx.fillStyle='#1a120b';ctx.font='bold 9px sans-serif';ctx.fillText('TOKO',nx,ny-30+bob);}
+    else{const vIds=n.qIds.filter(id=>getQ(gameState.subject,gameState.version,id)!==null);if(vIds.length){const ans=(gameState.answered[gameState.subject]||{})[gameState.version]||{},done=vIds.filter(id=>ans[id]).length;ctx.fillStyle=done===vIds.length?'#267830':'#e89c1c';ctx.fillRect(nx-8,ny-41+bob,16,16);ctx.strokeRect(nx-8,ny-41+bob,16,16);ctx.fillStyle=done===vIds.length?'#fff':'#1a120b';ctx.font='bold 12px sans-serif';ctx.fillText(done===vIds.length?'OK':'!',nx,ny-29+bob);}}
+  });
+
+  drawActivePetOnMap(ctx,petPos.x,petPos.y);
+  drawChar(ctx,gameState.player.x,gameState.player.y,1.12,gameState.player,gameState.player.dir,isReducedMotion()?0:gameState.player.walkFrame,gameState.equippedGear);
+
+  const ans=(gameState.answered[gameState.subject]||{})[gameState.version]||{};
+  const nxt=m.npcs.find(n=>n.role==='quiz'&&n.qIds.some(id=>getQ(gameState.subject,gameState.version,id)!==null&&!ans[id]));
+  if(nxt){const tx=nxt.tx*TILE+20,ty=nxt.ty*TILE+20;if(Math.hypot(tx-gameState.player.x,ty-gameState.player.y)>95){const a=Math.atan2(ty-gameState.player.y,tx-gameState.player.x);ctx.save();ctx.translate(gameState.player.x+Math.cos(a)*42,gameState.player.y+Math.sin(a)*42);ctx.rotate(a);ctx.fillStyle='#f6c445';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-6);ctx.lineTo(-3,0);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();}}
+
+  ctx.fillStyle=gameState.subject==='INF'?'rgba(85,239,196,.45)':gameState.subject==='MTK'?'rgba(255,255,255,.55)':'rgba(246,196,69,.42)';
+  ambient.forEach(a=>{ctx.globalAlpha=Math.min(.6,a.life*.4);ctx.fillRect(a.x,a.y,3,3);});ctx.globalAlpha=1;
+  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*1.8);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+  floatingTexts.forEach(f=>{ctx.globalAlpha=Math.min(1,f.life*1.5);ctx.font='bold 14px sans-serif';ctx.fillStyle='#000';ctx.fillText(f.text,f.x+1,f.y+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);});ctx.globalAlpha=1;
+  ctx.restore();
+}
+let lastTime=performance.now();
+function gameLoop(now){const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;animTick++;updateWorld(dt);renderWorld();requestAnimationFrame(gameLoop);}
+
+let activeSession={npc:null,queue:[],idx:0,answeredCurrent:false,shieldActive:false,pg2Sel:[],matchState:{selectedLeft:null,pairs:{},shuffledRight:[]}};
+function startNpcQuiz(npc){
+  if(!PACKS[gameState.subject]||!PACKS[gameState.subject].versions[gameState.version]){openPackModal();showToast('Paket soal belum dipasang!');return;}
+  const ans=(gameState.answered[gameState.subject]||{})[gameState.version]||{};
+  let pending=npc.qIds.filter(id=>!ans[id]&&getQ(gameState.subject,gameState.version,id));
+  if(!pending.length)pending=npc.qIds.filter(id=>getQ(gameState.subject,gameState.version,id));
+  if(!pending.length){showToast('Soal NPC ini tidak tersedia di paket.');return;}
+  activeSession={npc,queue:pending,idx:0,answeredCurrent:false,shieldActive:false,pg2Sel:[]};
+  document.getElementById('quizNpcTitle').innerHTML=`${px('sword')} Tantangan ${npc.name} (${npc.zone})`;
+  openModal('quizModal');renderCurrentQuestion();
+}
+
+function renderCurrentQuestion(){
+  const s=gameState.subject,v=gameState.version,qObj=getQ(s,v,activeSession.queue[activeSession.idx]),tot=PACKS[s].versions[v].length;
+  activeSession.answeredCurrent=false;activeSession.shieldActive=false;activeSession.pg2Sel=[];clearScratchpad();
+  document.getElementById('quizNumberLabel').textContent=`Soal #${qObj.id}/${tot} (${s} • Versi ${v})`;
+  document.getElementById('quizSessionInfo').textContent=`Pertanyaan ${activeSession.idx+1} dari ${activeSession.queue.length}`;
+  document.getElementById('quizQuestionText').innerHTML=(qObj.svg&&SVG_PICS[qObj.svg]?`<div class="svg-wrap">${SVG_PICS[qObj.svg]}</div>`:'')+qObj.q.replace(/\n/g,'<br>');
+  const bg=document.getElementById('quizTypeBadge');
+  if(qObj.type==='pg'){bg.className='badge pg';bg.textContent=s==='ENG'?'Multiple Choice':'Pilihan Ganda';}
+  else if(qObj.type==='pg2'){bg.className='badge pg2';bg.textContent='PG Kompleks (Pilih 2)';}
+  else if(qObj.type==='match'){bg.className='badge match';bg.textContent=s==='ENG'?'Matching':'Menjodohkan';}
+  else{bg.className='badge tf';bg.textContent=s==='ENG'?'True / False':'Benar / Salah';}
+
+  const ap=getActivePet(),encInfo=ap&&ap.enchant?ENCHANT_POOL.find(e=>e.id===ap.enchant):null,pbl=document.getElementById('petBuffLabel');
+  if(ap){pbl.style.display='inline-flex';pbl.textContent=`Pet: ${PET_POOL.find(x=>x.id===ap.id).name}${encInfo?' ('+encInfo.name+')':''}`;}else{pbl.style.display='none';}
+  document.getElementById('hintCountLbl').textContent=gameState.consumables.hint;document.getElementById('shieldCountLbl').textContent=gameState.consumables.shield;
+  document.getElementById('useHintBtn').disabled=gameState.consumables.hint<=0;document.getElementById('useShieldBtn').disabled=gameState.consumables.shield<=0;
+  document.getElementById('activeShieldBadge').style.display='none';document.getElementById('quizFeedback').className='feedback-box';
+
+  const body=document.getElementById('quizBodyArea');body.innerHTML='';
+  if(qObj.type==='pg'){
+    const list=document.createElement('div');list.className='options-list';
+    ['A','B','C','D'].forEach((lt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.id=`opt_${i}`;btn.innerHTML=`<strong>${lt}.</strong> <span>${qObj.opts[i]}</span>`;btn.onclick=()=>submitPG(i,qObj);list.appendChild(btn);});
+    body.appendChild(list);
+  }else if(qObj.type==='pg2'){
+    const info=document.createElement('div');info.style.cssText='font-size:.84rem;color:var(--ink);background:var(--gold-lt);padding:5px 9px;border-radius:var(--r-sm);border:2px solid var(--ink);margin-bottom:7px;font-weight:800';info.textContent='Pilih DUA jawaban yang benar:';body.appendChild(info);
+    const list=document.createElement('div');list.className='options-list';
+    ['A','B','C','D'].forEach((lt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.id=`opt2_${i}`;btn.innerHTML=`<strong id="chk2_${i}">[ ]</strong> <span><b>${lt}.</b> ${qObj.opts[i]}</span>`;btn.onclick=()=>{if(activeSession.answeredCurrent)return;SFX.click();const idx=activeSession.pg2Sel.indexOf(i);if(idx>=0){activeSession.pg2Sel.splice(idx,1);btn.classList.remove('picked');document.getElementById(`chk2_${i}`).textContent='[ ]';}else if(activeSession.pg2Sel.length<2){activeSession.pg2Sel.push(i);btn.classList.add('picked');document.getElementById(`chk2_${i}`).textContent='[OK]';}const cb=document.getElementById('pg2SubmitBtn');cb.disabled=activeSession.pg2Sel.length<2;cb.textContent=`Cek Jawaban (${activeSession.pg2Sel.length}/2)`;};list.appendChild(btn);});
+    body.appendChild(list);
+    const sb=document.createElement('button');sb.id='pg2SubmitBtn';sb.className='btn-green';sb.style.cssText='width:100%;margin-top:10px;padding:10px;font-size:.96rem';sb.disabled=true;sb.textContent='Cek Jawaban (0/2)';sb.onclick=()=>submitPG2(qObj);body.appendChild(sb);
+  }else if(qObj.type==='tf'){
+    const row=document.createElement('div');row.className='tf-row';
+    const bT=document.createElement('button');bT.className='tf-btn';bT.textContent=s==='ENG'?'TRUE':'BENAR';
+    const bF=document.createElement('button');bF.className='tf-btn';bF.textContent=s==='ENG'?'FALSE':'SALAH';
+    bT.onclick=()=>submitTF(true,qObj,bT,bF);bF.onclick=()=>submitTF(false,qObj,bT,bF);row.appendChild(bT);row.appendChild(bF);body.appendChild(row);
+  }else{
+    const rItems=qObj.pairs.map((p,idx)=>({idx,text:p.right}));
+    for(let i=rItems.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rItems[i],rItems[j]]=[rItems[j],rItems[i]];}
+    activeSession.matchState={selectedLeft:null,pairs:{},shuffledRight:rItems};renderMatchingUI(qObj);
+  }
+}
+
+const P_COLS=['#ffd05b','#7cd4cb','#f5b7b1'];
+function renderMatchingUI(qObj){
+  const body=document.getElementById('quizBodyArea');body.innerHTML='';
+  const ht=document.createElement('div');ht.style.cssText='font-size:.82rem;color:var(--ink);font-weight:700;margin-bottom:7px';ht.textContent=gameState.subject==='ENG'?'Click 1 card on left, then click its match on right!':'Klik 1 kartu di kiri, lalu klik pasangannya di kanan!';body.appendChild(ht);
+  const grid=document.createElement('div');grid.className='match-grid';const lC=document.createElement('div');lC.className='match-col';const rC=document.createElement('div');rC.className='match-col';const ms=activeSession.matchState;
+  qObj.pairs.forEach((p,lIdx)=>{const c=document.createElement('button');c.className='match-card'+(ms.selectedLeft===lIdx?' active-left':'');const tag=ms.pairs[lIdx]!==undefined?`<span class="pair-tag" style="background:${P_COLS[lIdx]}">Pair ${lIdx+1}</span>`:'';c.innerHTML=`<span><b>${lIdx+1}.</b> ${p.left}</span>${tag}`;c.disabled=activeSession.answeredCurrent;c.onclick=()=>{SFX.click();ms.selectedLeft=ms.selectedLeft===lIdx?null:lIdx;renderMatchingUI(qObj);};lC.appendChild(c);});
+  ms.shuffledRight.forEach(ri=>{const c=document.createElement('button');c.className='match-card';let lk=null;Object.keys(ms.pairs).forEach(k=>{if(ms.pairs[k]===ri.idx)lk=parseInt(k);});const tag=lk!==null?`<span class="pair-tag" style="background:${P_COLS[lk]}">Pair ${lk+1}</span>`:'';c.innerHTML=`<span>${ri.text}</span>${tag}`;c.disabled=activeSession.answeredCurrent;c.onclick=()=>{SFX.click();if(ms.selectedLeft!==null){Object.keys(ms.pairs).forEach(k=>{if(ms.pairs[k]===ri.idx)delete ms.pairs[k];});ms.pairs[ms.selectedLeft]=ri.idx;ms.selectedLeft=null;renderMatchingUI(qObj);}else if(lk!==null){delete ms.pairs[lk];renderMatchingUI(qObj);}};rC.appendChild(c);});
+  grid.appendChild(lC);grid.appendChild(rC);body.appendChild(grid);
+  if(!activeSession.answeredCurrent){const btn=document.createElement('button');btn.className='btn-green';btn.style.cssText='width:100%;padding:10px;font-size:.98rem';const cnt=Object.keys(ms.pairs).length;btn.disabled=cnt<3;btn.textContent=cnt<3?`Pasangkan semua (${cnt}/3)`:'Cek Jawaban';btn.onclick=()=>submitMatching(qObj);body.appendChild(btn);}
+}
+
+function checkFreeShield(){
+  const ap=getActivePet();
+  if(ap&&ap.enchant==='frost'&&Math.random()<.25){SFX.wrong();showToast('Frost Aura Pet memberimu Perisai Gratis!');return true;}
+  if(ap&&ap.enchant==='frostfire'&&Math.random()<.20){SFX.wrong();showToast('Frostfire Aura memberimu Perisai Gratis!');return true;}
+  if(gameState.equippedGear.includes('armor')&&Math.random()<.20){SFX.wrong();showToast('Zirah Pelindung menyelamatkanmu (Perisai Gratis)!');return true;}
+  return false;
+}
+function submitPG(ci,qObj){if(activeSession.answeredCurrent)return;const ok=ci===qObj.ans;if(!ok&&(activeSession.shieldActive||checkFreeShield())){activeSession.shieldActive=false;document.getElementById('activeShieldBadge').style.display='none';document.getElementById(`opt_${ci}`).classList.add('eliminated');SFX.wrong();return;}activeSession.answeredCurrent=true;qObj.opts.forEach((_,i)=>{const b=document.getElementById(`opt_${i}`);b.disabled=true;if(i===qObj.ans)b.classList.add('correct');else if(i===ci)b.classList.add('wrong');});finalizeAnswer(ok,qObj);}
+function submitPG2(qObj){if(activeSession.answeredCurrent)return;const sel=[...activeSession.pg2Sel].sort(),ans=[...qObj.ans].sort(),ok=sel.length===2&&sel[0]===ans[0]&&sel[1]===ans[1];if(!ok&&(activeSession.shieldActive||checkFreeShield())){activeSession.shieldActive=false;document.getElementById('activeShieldBadge').style.display='none';SFX.wrong();showToast('Perisai aktif! Coba ubah pilihanmu.');return;}activeSession.answeredCurrent=true;document.getElementById('pg2SubmitBtn').style.display='none';qObj.opts.forEach((_,i)=>{const b=document.getElementById(`opt2_${i}`);b.disabled=true;b.classList.remove('picked');if(ans.includes(i))b.classList.add('correct');else if(sel.includes(i))b.classList.add('wrong');});finalizeAnswer(ok,qObj);}
+function submitTF(cb,qObj,bT,bF){if(activeSession.answeredCurrent)return;const ok=cb===qObj.ans;if(!ok&&(activeSession.shieldActive||checkFreeShield())){activeSession.shieldActive=false;document.getElementById('activeShieldBadge').style.display='none';SFX.wrong();showToast('Perisai aktif! Coba pilih jawaban satunya.');return;}activeSession.answeredCurrent=true;bT.disabled=true;bF.disabled=true;if(qObj.ans){bT.style.background='var(--leaf)';bT.style.color='#fff';}else{bF.style.background='var(--leaf)';bF.style.color='#fff';}if(!ok){if(cb){bT.style.background='var(--crimson)';bT.style.color='#fff';}else{bF.style.background='var(--crimson)';bF.style.color='#fff';}}finalizeAnswer(ok,qObj);}
+function submitMatching(qObj){if(activeSession.answeredCurrent)return;const ms=activeSession.matchState,ok=[0,1,2].every(i=>ms.pairs[i]===i);if(!ok&&(activeSession.shieldActive||checkFreeShield())){activeSession.shieldActive=false;document.getElementById('activeShieldBadge').style.display='none';SFX.wrong();showToast('Perisai aktif! Ada pasangan belum cocok.');return;}activeSession.answeredCurrent=true;renderMatchingUI(qObj);finalizeAnswer(ok,qObj);}
+
+function finalizeAnswer(ok,qObj){
+  if(!gameState.answered[gameState.subject])gameState.answered[gameState.subject]={};
+  if(!gameState.answered[gameState.subject][gameState.version])gameState.answered[gameState.subject][gameState.version]={};
+  const ansMap=gameState.answered[gameState.subject][gameState.version],first=!ansMap[qObj.id];
+  const fb=document.getElementById('quizFeedback'),tt=document.getElementById('feedbackTitle'),ex=document.getElementById('feedbackExplain');
+  document.getElementById('useHintBtn').disabled=true;document.getElementById('useShieldBtn').disabled=true;
+  if(ok){
+    SFX.correct();ansMap[qObj.id]=true;gameState.streak++;if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
+    if(gameState.streak>=3&&gameState.streak%3===0)launchConfetti();
+    if(first){gameState.totalCorrect++;if(gameState.totalCorrect%4===0){gameState.consumables.petTicket++;showToast('Bonus +1 Tiket Gacha Pet!');}if(gameState.totalCorrect%3===0){gameState.consumables.crystal++;showToast('Bonus +1 Kristal Buku Enchant!');}}
+    let cg=first?50:15,eg=first?30:10;
+    if(gameState.equippedGear.includes('hat'))cg+=20;if(gameState.equippedGear.includes('cape'))eg+=20;if(gameState.equippedGear.includes('sword'))cg+=30;if(gameState.equippedGear.includes('staff')&&gameState.streak>=2)cg+=15;if(gameState.equippedGear.includes('crown')){cg+=40;eg+=25;}
+    const ap=getActivePet();
+    if(ap){const pi=PET_POOL.find(x=>x.id===ap.id);cg+=pi.coinB;eg+=pi.expB;if(ap.enchant==='blazing'&&gameState.streak>=2)cg+=20;if(ap.enchant==='nature')eg+=20;if(ap.enchant==='shadow')cg+=35;if(ap.enchant==='rainbow'){cg+=30;eg+=30;}if(ap.enchant==='frostfire'&&gameState.streak>=2)cg+=25;if(ap.enchant==='mythic'){cg+=45;eg+=40;}}
+    const cb=Math.min(50,Math.max(0,(gameState.streak-1)*10));cg+=cb;
+    let buffTag='';if(gameState.doubleCoin>0){cg*=2;gameState.doubleCoin--;buffTag+=' • 2xKoin';}if(gameState.turboExp>0){eg*=2;gameState.turboExp--;buffTag+=' • 2xEXP';}
+    gameState.coins+=cg;gameState.exp+=eg;
+    if(gameState.exp>=gameState.level*100){gameState.exp-=gameState.level*100;gameState.level++;SFX.levelup();launchConfetti();showToast(`NAIK LEVEL ${gameState.level}! Harga Toko & Gacha ikut naik.`);}
+    fb.className='feedback-box show win';tt.textContent=`Hebat! Jawaban Benar (+${cg} Koin${cb>0?' • Combo '+gameState.streak+'x':''}, +${eg} EXP${buffTag})`;
+  }else{SFX.wrong();gameState.streak=0;if(ansMap[qObj.id]===undefined)ansMap[qObj.id]=false;fb.className='feedback-box show lose';tt.textContent='Kurang Tepat! Pelajari pembahasannya ya.';}
+  const extra=(qObj.type==='match'&&!ok)?'<br><b>Pasangan Benar:</b> '+qObj.pairs.map(p=>`${p.left} = ${p.right}`).join(' | '):'';
+  ex.innerHTML=`${qObj.exp}${extra}`;
+  document.getElementById('nextQuizBtn').textContent=(activeSession.idx+1<activeSession.queue.length)?'Soal Berikutnya':'Selesai & Kembali ke Peta';
+  updateHUD();saveState();
+}
+
+function nextQuizStep(){SFX.click();if(activeSession.idx+1<activeSession.queue.length){activeSession.idx++;renderCurrentQuestion();}else{closeModal('quizModal');const tot=PACKS[gameState.subject].versions[gameState.version].length;if(Object.values(gameState.answered[gameState.subject][gameState.version]).filter(Boolean).length===tot){SFX.levelup();launchConfetti();showToast(`Paket Soal ${gameState.subject} Versi ${gameState.version} selesai 100%!`);}}}
+
+function useHintPowerup(){
+  if(activeSession.answeredCurrent||gameState.consumables.hint<=0)return;
+  const qObj=getQ(gameState.subject,gameState.version,activeSession.queue[activeSession.idx]);
+  if(qObj.type==='pg'){const wr=[0,1,2,3].filter(i=>i!==qObj.ans&&!document.getElementById(`opt_${i}`).classList.contains('eliminated'));if(!wr.length)return;gameState.consumables.hint--;wr.sort(()=>Math.random()-.5).slice(0,2).forEach(i=>document.getElementById(`opt_${i}`).classList.add('eliminated'));SFX.coin();}
+  else if(qObj.type==='pg2'){const wr=[0,1,2,3].filter(i=>!qObj.ans.includes(i)&&!document.getElementById(`opt2_${i}`).classList.contains('eliminated'));if(!wr.length)return;const rm=wr[0];gameState.consumables.hint--;const b=document.getElementById(`opt2_${rm}`);b.classList.add('eliminated');b.classList.remove('picked');document.getElementById(`chk2_${rm}`).textContent='[ ]';activeSession.pg2Sel=activeSession.pg2Sel.filter(x=>x!==rm);const cb=document.getElementById('pg2SubmitBtn');cb.disabled=activeSession.pg2Sel.length<2;cb.textContent=`Cek Jawaban (${activeSession.pg2Sel.length}/2)`;SFX.coin();}
+  else if(qObj.type==='match'){const ms=activeSession.matchState,ul=[0,1,2].find(i=>ms.pairs[i]!==i);if(ul===undefined)return;gameState.consumables.hint--;Object.keys(ms.pairs).forEach(k=>{if(ms.pairs[k]===ul)delete ms.pairs[k];});ms.pairs[ul]=ul;renderMatchingUI(qObj);SFX.coin();showToast(`Pair #${ul+1} terpasang otomatis!`);}
+  else{gameState.consumables.hint--;SFX.coin();showToast('Clue: '+qObj.exp.slice(0,70)+'...');}
+  document.getElementById('hintCountLbl').textContent=gameState.consumables.hint;document.getElementById('useHintBtn').disabled=true;updateHUD();saveState();
+}
+function useShieldPowerup(){if(activeSession.answeredCurrent||activeSession.shieldActive||gameState.consumables.shield<=0)return;gameState.consumables.shield--;activeSession.shieldActive=true;SFX.buy();document.getElementById('shieldCountLbl').textContent=gameState.consumables.shield;document.getElementById('useShieldBtn').disabled=true;document.getElementById('activeShieldBadge').style.display='inline-flex';updateHUD();saveState();}
+
+let scratchDraw=false;
+function toggleScratchpad(){SFX.click();document.getElementById('scratchWrap').classList.toggle('open');}
+function clearScratchpad(){const sc=document.getElementById('scratchCanvas');sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}
+(()=>{const sc=document.getElementById('scratchCanvas'),sctx=sc.getContext('2d');sctx.strokeStyle='#1a120b';sctx.lineWidth=3;sctx.lineCap='round';const gp=e=>{const r=sc.getBoundingClientRect(),cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)*(sc.width/r.width),y:(cy-r.top)*(sc.height/r.height)};};sc.addEventListener('mousedown',e=>{scratchDraw=true;const p=gp(e);sctx.beginPath();sctx.moveTo(p.x,p.y);});sc.addEventListener('mousemove',e=>{if(!scratchDraw)return;const p=gp(e);sctx.lineTo(p.x,p.y);sctx.stroke();});window.addEventListener('mouseup',()=>{scratchDraw=false;});sc.addEventListener('touchstart',e=>{e.preventDefault();scratchDraw=true;const p=gp(e);sctx.beginPath();sctx.moveTo(p.x,p.y);},{passive:false});sc.addEventListener('touchmove',e=>{if(!scratchDraw)return;e.preventDefault();const p=gp(e);sctx.lineTo(p.x,p.y);sctx.stroke();},{passive:false});sc.addEventListener('touchend',()=>{scratchDraw=false;});})();
+
+let isRolling=false,gachaIv=null,pendingGachaFinish=null;
+function weightedPick(pool){const tot=pool.reduce((a,b)=>a+b.weight,0);let r=Math.random()*tot;for(const x of pool){r-=x.weight;if(r<=0)return x;}return pool[0];}
+
+function upgradeBag(){
+  const cost=getBagUpgradeCost();if(gameState.coins<cost){SFX.wrong();showToast(`Koin belum cukup! Butuh ${cost} Koin untuk upgrade Tas.`);return;}
+  gameState.coins-=cost;gameState.bagCapacity+=5;gameState.bagUpgrades=(gameState.bagUpgrades||0)+1;
+  SFX.levelup();launchConfetti();updateHUD();saveState();
+  if(document.getElementById('tasModal').classList.contains('open'))openTas('gear');
+  if(document.getElementById('shopModal').classList.contains('open'))openShop();
+  if(document.getElementById('petModal').classList.contains('open'))refreshGachaUI();
+  showToast(`Kapasitas Tas naik menjadi ${gameState.bagCapacity} Slot!`);
+}
+
+function refreshGachaUI(){
+  const bagTxt=`${getBagUsed()}/${gameState.bagCapacity}`;
+  document.getElementById('gachaBag1').textContent=bagTxt;document.getElementById('gachaBag2').textContent=bagTxt;
+  document.getElementById('gachaTicketLbl').textContent=gameState.consumables.petTicket;document.getElementById('enchantCrystalLbl').textContent=gameState.consumables.crystal;
+  document.getElementById('gachaCoinsLbl1').textContent=gameState.coins;document.getElementById('gachaCoinsLbl2').textContent=gameState.coins;
+  document.getElementById('petGachaFeeLbl').textContent=getPetGachaFee();document.getElementById('bookGachaFeeLbl').textContent=getBookGachaFee();
+}
+
+function openPetGacha(){
+  SFX.click();refreshGachaUI();
+  const pr=document.getElementById('petRateList');pr.innerHTML='';
+  PET_POOL.forEach(p=>{pr.innerHTML+=`<div class="rate-row"><span>${p.icon} ${p.name} <span class="rarity ${p.rClass}">${p.rarity}</span></span><b>${p.weight}%</b></div>`;});
+  const br=document.getElementById('bookRateList');br.innerHTML='';
+  ENCHANT_POOL.forEach(e=>{br.innerHTML+=`<div class="rate-row"><span>${e.bookName} <span class="rarity ${e.rClass}">${e.rarity}</span></span><b>${e.weight}%</b></div>`;});
+  openModal('petModal');
+}
+
+function rollPetGacha(){
+  if(isRolling)return;const res=document.getElementById('petGachaRes'),fee=getPetGachaFee();
+  if(getBagUsed()>=gameState.bagCapacity){SFX.wrong();res.style.color='#a81c1c';res.textContent=`Tas penuh (${getBagUsed()}/${gameState.bagCapacity})! Upgrade Tas atau jual item dulu.`;return;}
+  if(gameState.consumables.petTicket<=0){SFX.wrong();res.style.color='#a81c1c';res.textContent='Tiket habis! Jawab 4 soal benar atau beli di Toko.';return;}
+  if(gameState.coins<fee){SFX.wrong();res.style.color='#a81c1c';res.textContent=`Koin belum cukup! Butuh ${fee} Koin biaya putar.`;return;}
+  gameState.consumables.petTicket--;gameState.coins-=fee;gameState.petRolls=(gameState.petRolls||0)+1;
+  refreshGachaUI();updateHUD();
+
+  const finishRoll=()=>{
+    pendingGachaFinish=null;
+    const win=weightedPick(PET_POOL),dup=gameState.ownedPets.some(p=>p.id===win.id);
+    document.getElementById('petStage').textContent=win.icon;SFX.gacha();
+    if(dup){gameState.consumables.crystal+=2;res.style.color='#146c94';res.textContent=`Duplikat ${win.icon} ${win.name}: +2 Kristal!`;}
+    else{gameState.ownedPets.push({id:win.id,enchant:null});if(!gameState.activePetId)gameState.activePetId=win.id;if(['Epic','Legendary','Mythic'].includes(win.rarity))launchConfetti();res.style.color='#184f1f';res.textContent=`Dapat ${win.icon} ${win.name} (${win.rarity})! Masuk Tas.`;}
+    updateHUD();saveState();refreshGachaUI();
+  };
+  if(isReducedMotion()){finishRoll();return;}
+
+  isRolling=true;pendingGachaFinish=finishRoll;
+  const stg=document.getElementById('petStage');stg.classList.add('shaking');res.style.color='#7a3e00';res.textContent='Membuka telur misteri...';
+  let ticks=0;clearInterval(gachaIv);
+  gachaIv=setInterval(()=>{stg.textContent=PET_POOL[ticks%PET_POOL.length].icon;SFX.tickSpin();ticks++;if(ticks>=9){clearInterval(gachaIv);gachaIv=null;stg.classList.remove('shaking');isRolling=false;finishRoll();}},115);
+}
+
+function rollEnchantBookGacha(){
+  if(isRolling)return;const res=document.getElementById('enchantGachaRes'),fee=getBookGachaFee();
+  if(getBagUsed()>=gameState.bagCapacity){SFX.wrong();res.style.color='#a81c1c';res.textContent=`Tas penuh (${getBagUsed()}/${gameState.bagCapacity})! Upgrade Tas atau jual buku dulu.`;return;}
+  if(gameState.consumables.crystal<=0){SFX.wrong();res.style.color='#a81c1c';res.textContent='Kristal habis! Jawab 3 soal benar atau beli di Toko.';return;}
+  if(gameState.coins<fee){SFX.wrong();res.style.color='#a81c1c';res.textContent=`Koin belum cukup! Butuh ${fee} Koin biaya racik.`;return;}
+  gameState.consumables.crystal--;gameState.coins-=fee;gameState.bookRolls=(gameState.bookRolls||0)+1;
+  refreshGachaUI();updateHUD();
+
+  const finishBook=()=>{
+    pendingGachaFinish=null;
+    const enc=weightedPick(ENCHANT_POOL);gameState.enchantBooks.push(enc.id);
+    document.getElementById('bookStage').textContent=enc.bookName.split(' ')[0];SFX.gacha();
+    if(['Epic','Legendary','Mythic'].includes(enc.rarity))launchConfetti();
+    res.style.color=enc.color;res.textContent=`Dapat ${enc.bookName} (${enc.rarity})! Cek Tas.`;
+    updateHUD();saveState();refreshGachaUI();
+  };
+  if(isReducedMotion()){finishBook();return;}
+
+  isRolling=true;pendingGachaFinish=finishBook;
+  const stg=document.getElementById('bookStage');stg.classList.add('shaking');res.style.color='#184f1f';res.textContent='Meracik Buku Enchant...';
+  const icons=['📕','📘','📗','📒','📓','🌈','💠','🌟'];let ticks=0;clearInterval(gachaIv);
+  gachaIv=setInterval(()=>{stg.textContent=icons[ticks%icons.length];SFX.tickSpin();ticks++;if(ticks>=9){clearInterval(gachaIv);gachaIv=null;stg.classList.remove('shaking');isRolling=false;finishBook();}},115);
+}
+
+function openTas(tab='gear'){
+  SFX.click();enforceBagCap();
+  document.getElementById('tasCapText').textContent=`${getBagUsed()} / ${gameState.bagCapacity}`;
+  document.getElementById('upgradeCostTas').textContent=getBagUpgradeCost();
+  document.getElementById('tasGearCount').textContent=gameState.ownedGear.length;
+  document.getElementById('tasPetCount').textContent=gameState.ownedPets.length;
+  document.getElementById('tasBookCount').textContent=gameState.enchantBooks.length;
+
+  const eqItems=gameState.equippedGear.map(id=>SHOP_ITEMS.find(x=>x.id===id)).filter(Boolean);
+  const ap=getActivePet(),pInfo=ap?PET_POOL.find(x=>x.id===ap.id):null,eInfo=(ap&&ap.enchant)?ENCHANT_POOL.find(e=>e.id===ap.enchant):null;
+  document.getElementById('activeSlotsBar').innerHTML=`
+    <div class="slot-card ${eqItems[0]?'filled':''}"><b>Item 1</b><br>${eqItems[0]?eqItems[0].name:'Kosong'}</div>
+    <div class="slot-card ${eqItems[1]?'filled':''}"><b>Item 2</b><br>${eqItems[1]?eqItems[1].name:'Kosong'}</div>
+    <div class="slot-card ${eqItems[2]?'filled':''}"><b>Item 3</b><br>${eqItems[2]?eqItems[2].name:'Kosong'}</div>
+    <div class="slot-card pet-slot ${pInfo?'filled':''}"><b>Slot Pet</b><br>${pInfo?`${pInfo.icon} ${pInfo.name}`:'Kosong'}</div>
+    <div class="slot-card pet-slot ${eInfo?'filled':''}"><b>Slot Enchant</b><br>${eInfo?eInfo.name:'Polos'}</div>
+  `;
+  ['Gear','Pets','Books'].forEach(t=>document.getElementById('tab'+t).classList.remove('active'));
+  document.getElementById(tab==='gear'?'tabGear':tab==='pets'?'tabPets':'tabBooks').classList.add('active');
+  const con=document.getElementById('tasContent');con.innerHTML='';
+
+  if(tab==='gear'){
+    const info=document.createElement('p');info.className='parchment-box';info.style.cssText='margin-top:0;padding:7px 10px;font-size:.83rem;font-weight:800';
+    info.textContent=`Slot Item Dipakai: ${gameState.equippedGear.length} / 3 (Pilih maksimal 3 Perlengkapan)`;con.appendChild(info);
+    const g=document.createElement('div');g.className='shop-grid';
+    const cons=document.createElement('div');cons.className='shop-item featured';
+    cons.innerHTML=`<div><h4>${px('bag')} Bekal Petualangan (Tidak Memakan Slot Tas)</h4><p>${px('hint',14)} Petunjuk: <b>${gameState.consumables.hint}</b> &nbsp;|&nbsp; ${px('shield',14)} Perisai: <b>${gameState.consumables.shield}</b> &nbsp;|&nbsp; ${px('ticket',14)} Tiket: <b>${gameState.consumables.petTicket}</b> &nbsp;|&nbsp; ${px('crystal',14)} Kristal: <b>${gameState.consumables.crystal}</b></p></div>`;
+    g.appendChild(cons);
+    SHOP_ITEMS.filter(i=>i.type==='gear').forEach(it=>{
+      const ow=gameState.ownedGear.includes(it.id),eq=gameState.equippedGear.includes(it.id),c=document.createElement('div');c.className='shop-item'+(eq?' unlocked':'');
+      c.innerHTML=`<div><h4>${px(it.ico)} ${it.name}</h4><p>${it.desc}</p></div>`;const b=document.createElement('button');
+      if(!ow){b.className='buy-btn';b.textContent='Belum Dibeli';b.onclick=()=>{closeModal('tasModal');openShop();};}
+      else if(eq){b.className='buy-btn equipped';b.textContent='Dipakai (Lepas)';b.onclick=()=>{SFX.click();gameState.equippedGear=gameState.equippedGear.filter(id=>id!==it.id);saveState();openTas('gear');};}
+      else{b.className='buy-btn owned';b.textContent='Pakai Sekarang';b.onclick=()=>{if(gameState.equippedGear.length>=3){SFX.wrong();showToast('Maksimal 3 perlengkapan dipakai bersamaan!');return;}SFX.buy();gameState.equippedGear.push(it.id);saveState();openTas('gear');};}
+      c.appendChild(b);
+      if(ow&&!eq){const sb=document.createElement('button');sb.className='sell-btn';sb.textContent=`Jual (+${Math.round(it.price*.5)} Koin)`;sb.onclick=()=>{gameState.ownedGear=gameState.ownedGear.filter(x=>x!==it.id);gameState.coins+=Math.round(it.price*.5);SFX.coin();updateHUD();saveState();openTas('gear');};c.appendChild(sb);}
+      g.appendChild(c);
+    });
+    con.appendChild(g);
+  }else if(tab==='pets'){
+    if(!gameState.ownedPets.length)con.innerHTML=`<div class="gacha-panel parchment-box"><p>Kamu belum punya Pet di dalam Tas.</p><button class="btn-gold" onclick="closeModal('tasModal');openPetGacha()">Pergi ke Gacha Pet</button></div>`;
+    else{
+      const g=document.createElement('div');g.className='shop-grid';
+      gameState.ownedPets.forEach((op,idx)=>{
+        const info=PET_POOL.find(x=>x.id===op.id),enc=op.enchant?ENCHANT_POOL.find(e=>e.id===op.enchant):null,act=gameState.activePetId===op.id;
+        const c=document.createElement('div');c.className='shop-item'+(act?' featured unlocked':'');
+        c.innerHTML=`<div><h4>${info.icon} ${info.name} <span class="rarity ${info.rClass}">${info.rarity}</span></h4><p>${info.desc}<br>${enc?`<b style="color:${enc.color}">${enc.name}</b><br><small>${enc.desc}</small>`:'Belum di-Enchant (pasang di tab Buku Enchant)'}</p></div>`;
+        const b=document.createElement('button');b.className=act?'buy-btn equipped':'buy-btn owned';b.textContent=act?'Dipakai di Slot Pet':'Pasang ke Slot Pet';
+        b.onclick=()=>{SFX.buy();gameState.activePetId=op.id;updateHUD();saveState();openTas('pets');};c.appendChild(b);
+        if(!act){const sb=document.createElement('button');sb.className='sell-btn';sb.textContent='Lepas Pet (+40 Koin)';sb.onclick=()=>{gameState.ownedPets.splice(idx,1);gameState.coins+=40;SFX.coin();updateHUD();saveState();openTas('pets');};c.appendChild(sb);}
+        g.appendChild(c);
+      });
+      con.appendChild(g);
+    }
+  }else{
+    if(!gameState.ownedPets.length)con.innerHTML=`<div class="gacha-panel parchment-box"><p>Gacha minimal 1 Pet terlebih dahulu sebelum memasang Buku Enchant.</p><button class="btn-gold" onclick="closeModal('tasModal');openPetGacha()">Buka Gacha</button></div>`;
+    else if(!gameState.enchantBooks.length)con.innerHTML=`<div class="gacha-panel parchment-box"><p>Tas Buku Enchant kamu masih kosong. Dapatkan Buku Enchant dari Gacha pakai Kristal.</p><button class="btn-green" onclick="closeModal('tasModal');openPetGacha()">Gacha Buku Enchant</button></div>`;
+    else{
+      const selBox=document.createElement('div');selBox.className='parchment-box';selBox.style.cssText='margin-bottom:12px;padding:10px';
+      selBox.innerHTML=`<label for="enchantTargetSelect" class="field-label">Pilih Pet yang ingin di-Enchant secara manual:</label>`;
+      const sel=document.createElement('select');sel.className='text-input';sel.id='enchantTargetSelect';
+      gameState.ownedPets.forEach(op=>{const info=PET_POOL.find(x=>x.id===op.id),enc=op.enchant?ENCHANT_POOL.find(e=>e.id===op.enchant):null,opt=document.createElement('option');opt.value=op.id;opt.textContent=`${info.icon} ${info.name} ${enc?'('+enc.name+')':'(Polos)'}`;if(op.id===gameState.activePetId)opt.selected=true;sel.appendChild(opt);});
+      selBox.appendChild(sel);con.appendChild(selBox);
+      const g=document.createElement('div');g.className='shop-grid';
+      gameState.enchantBooks.forEach((bId,idx)=>{
+        const enc=ENCHANT_POOL.find(e=>e.id===bId);if(!enc)return;
+        const c=document.createElement('div');c.className='shop-item';c.style.borderColor=enc.color;
+        c.innerHTML=`<div><h4 style="color:${enc.color}">${enc.bookName} <span class="rarity ${enc.rClass}">${enc.rarity}</span></h4><p>Memberikan <b>${enc.name}</b><br>${enc.desc}</p></div>`;
+        const btn=document.createElement('button');btn.className='buy-btn equipped';btn.textContent='Pasang ke Pet Ini';
+        btn.onclick=()=>{const targetId=document.getElementById('enchantTargetSelect').value,petObj=gameState.ownedPets.find(p=>p.id===targetId);if(!petObj)return;petObj.enchant=bId;gameState.enchantBooks.splice(idx,1);SFX.levelup();launchConfetti();updateHUD();saveState();openTas('books');const pInfo=PET_POOL.find(x=>x.id===targetId);showToast(`${pInfo.name} kini memiliki ${enc.name}!`);};
+        const sb=document.createElement('button');sb.className='sell-btn';sb.textContent='Jual Buku (+30 Koin)';
+        sb.onclick=()=>{gameState.enchantBooks.splice(idx,1);gameState.coins+=30;SFX.coin();updateHUD();saveState();openTas('books');};
+        c.appendChild(btn);c.appendChild(sb);g.appendChild(c);
+      });
+      con.appendChild(g);
+    }
+  }
+  openModal('tasModal');
+}
+
+function openMysteryBoxReward(){
+  const prizes=[{t:'JACKPOT KOIN! +320 Koin',f:()=>{gameState.coins+=320;launchConfetti();}},{t:'+2 Tiket Gacha Pet!',f:()=>{gameState.consumables.petTicket+=2;}},{t:'+2 Kristal Buku Enchant!',f:()=>{gameState.consumables.crystal+=2;}},{t:'+2 Petunjuk & +1 Perisai!',f:()=>{gameState.consumables.hint+=2;gameState.consumables.shield+=1;}},{t:'Bonus 2x EXP (5 Soal) + 100 Koin!',f:()=>{gameState.turboExp+=5;gameState.coins+=100;}}];
+  const pk=prizes[Math.floor(Math.random()*prizes.length)];pk.f();SFX.levelup();showToast('Kotak Kejutan Pak Budi: '+pk.t);
+}
+
+function openShop(){
+  SFX.click();document.getElementById('shopCoins').textContent=gameState.coins;
+  const pctUp=(gameState.level-1)*25;
+  document.getElementById('shopPriceNotice').textContent=`Harga Level ${gameState.level}${pctUp>0?` (+${pctUp}% dari dasar)`:''} • Tas: ${getBagUsed()}/${gameState.bagCapacity} Slot (Maks 3 item dipakai)`;
+  const g=document.getElementById('shopGrid');g.innerHTML='';
+  const upCost=getBagUpgradeCost(),upCard=document.createElement('div');upCard.className='shop-item featured';
+  upCard.innerHTML=`<div><h4>${px('bag')} Upgrade Kapasitas Tas (+5 Slot)</h4><p>Kapasitas sekarang: <b>${gameState.bagCapacity} Slot</b> (Upgrade ke-${(gameState.bagUpgrades||0)+1}). Bisa terus di-upgrade.</p></div>`;
+  const upBtn=document.createElement('button');upBtn.className='buy-btn equipped';upBtn.textContent=`Upgrade (${upCost} Koin)`;upBtn.onclick=upgradeBag;
+  upCard.appendChild(upBtn);g.appendChild(upCard);
+
+  SHOP_ITEMS.forEach(it=>{
+    const price=getPrice(it.price,it.id),c=document.createElement('div');c.className='shop-item';
+    const ow=it.type==='gear'&&gameState.ownedGear.includes(it.id);
+    let extraTxt='';if(it.type==='consumable')extraTxt=` (Punya: ${gameState.consumables[it.id]})`;
+    if(it.id==='doubleCoin'&&gameState.doubleCoin>0)extraTxt=` (Aktif: ${gameState.doubleCoin} soal)`;
+    if(it.id==='turboExp'&&gameState.turboExp>0)extraTxt=` (Aktif: ${gameState.turboExp} soal)`;
+    c.innerHTML=`<div><h4>${px(it.ico)} ${it.name}${extraTxt}</h4><p>${it.desc}</p></div>`;const b=document.createElement('button');
+    if(ow){b.className='buy-btn owned';b.textContent='Sudah Dimiliki';b.disabled=true;}
+    else{
+      b.className='buy-btn';b.textContent=`Beli (${price} Koin)`;
+      b.onclick=()=>{
+        if(it.type==='gear'&&getBagUsed()>=gameState.bagCapacity){SFX.wrong();showToast(`Tas penuh (${getBagUsed()}/${gameState.bagCapacity})! Upgrade Tas dulu.`);return;}
+        if(gameState.coins<price){SFX.wrong();showToast('Koin belum cukup!');return;}
+        gameState.coins-=price;
+        if(it.type==='gear'){gameState.ownedGear.push(it.id);if(gameState.equippedGear.length<3){gameState.equippedGear.push(it.id);showToast(`Berhasil beli & pakai ${it.name}!`);}else showToast(`Berhasil beli ${it.name}! Masuk Tas (3 Slot Pakai penuh).`);SFX.buy();}
+        else if(it.type==='mystery'){openMysteryBoxReward();}
+        else if(it.type==='buff'){if(it.id==='doubleCoin')gameState.doubleCoin+=5;if(it.id==='turboExp')gameState.turboExp+=5;SFX.buy();showToast(`${it.name} aktif!`);}
+        else{gameState.consumables[it.id]++;SFX.buy();showToast(`Berhasil beli ${it.name}!`);}
+        updateHUD();saveState();openShop();
+      };
+    }
+    c.appendChild(b);g.appendChild(c);
+  });
+  openModal('shopModal');
+}
+
+function openMissions(){
+  SFX.click();const mg=document.getElementById('missionsGrid');mg.innerHTML='';
+  MISSIONS.forEach(m=>{
+    const cur=m.prog(gameState),done=cur>=m.goal,cl=gameState.claimedMissions.includes(m.id);
+    const c=document.createElement('div');c.className='shop-item'+(done&&!cl?' featured unlocked':done?' unlocked':'');
+    c.innerHTML=`<div><h4>${px('quest')} ${m.title} (${cur}/${m.goal})</h4><p>${m.desc}<br>Hadiah: <b>+${m.rc} Koin</b>${m.rt?` +${m.rt} Tiket`:''}${m.rcr?` +${m.rcr} Kristal`:''}</p></div>`;
+    const b=document.createElement('button');
+    if(cl){b.className='buy-btn owned';b.textContent='Sudah Diklaim';b.disabled=true;}
+    else if(done){b.className='buy-btn equipped';b.textContent='Klaim Hadiah';b.onclick=()=>{gameState.claimedMissions.push(m.id);gameState.coins+=m.rc;gameState.consumables.petTicket+=m.rt;gameState.consumables.crystal+=m.rcr;SFX.levelup();launchConfetti();updateHUD();saveState();openMissions();showToast('Misi selesai! Hadiah diklaim!');};}
+    else{b.className='buy-btn';b.textContent='Dalam Proses...';b.disabled=true;}
+    c.appendChild(b);mg.appendChild(c);
+  });
+  const ag=document.getElementById('achGrid');ag.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{const ok=a.check(gameState),c=document.createElement('div');c.className='shop-item'+(ok?' unlocked':'');c.innerHTML=`<div><h4>${px('trophy')} ${a.title}</h4><p>${a.desc}</p></div><div style="font-weight:900;font-size:.82rem;color:${ok?'var(--leaf-dk)':'#5c4a38'}">${ok?'TERCAPAI':'Belum Tercapai'}</div>`;ag.appendChild(c);});
+  openModal('missionsModal');
+}
+
+function openPackModal(){
+  SFX.click();const st=document.getElementById('packStatusMsg');if(st){st.className='status-msg';st.textContent='';}
+  const g=document.getElementById('packListGrid');g.innerHTML='';
+  Object.keys(SUBJECT_META).forEach(s=>{
+    const pk=PACKS[s],vers=pk?Object.keys(pk.versions||{}):[],c=document.createElement('div');c.className='shop-item'+(vers.length?' unlocked':'');
+    c.innerHTML=`<div><h4>${px('pack')} ${SUBJECT_META[s].name}</h4><p>${vers.length?'Versi terpasang: <b>'+vers.join(', ')+'</b>':'Belum ada paket dipasang'}</p></div>`;
+    if(vers.length){const b=document.createElement('button');b.className='buy-btn owned';b.textContent='Mainkan Mapel Ini';b.onclick=()=>{gameState.subject=s;gameState.version=vers[0];gameState.player.x=MAPS[s].spawn.x;gameState.player.y=MAPS[s].spawn.y;saveState();closeModal('packModal');if(document.getElementById('setupScreen').classList.contains('active'))renderSetupUI();else updateHUD();showToast(`Siap main ${s}!`);};c.appendChild(b);}
+    g.appendChild(c);
+  });
+  openModal('packModal');
+}
+function handlePackFiles(e){
+  const files=[...e.target.files];if(!files.length)return;
+  const st=document.getElementById('packStatusMsg');st.className='status-msg show';st.style.borderColor='var(--gold-dk)';st.textContent=`Memuat ${files.length} file paket soal...`;
+  let doneCnt=0,okCnt=0,errCnt=0;
+  files.forEach(f=>{
+    const r=new FileReader();
+    r.onload=()=>{try{if(installPackObj(JSON.parse(r.result)))okCnt++;else errCnt++;}catch(err){errCnt++;}doneCnt++;finishCheck();};
+    r.onerror=()=>{errCnt++;doneCnt++;finishCheck();};
+    r.readAsText(f);
+  });
+  function finishCheck(){
+    if(doneCnt<files.length)return;
+    openPackModal();renderSetupUI();if(gameRunning)updateHUD();
+    const st2=document.getElementById('packStatusMsg');st2.className='status-msg show';
+    if(okCnt>0&&errCnt===0){SFX.levelup();st2.style.borderColor='var(--leaf)';st2.textContent=`Berhasil: ${okCnt} file paket soal dipasang permanen.`;}
+    else if(okCnt>0){SFX.buy();st2.style.borderColor='var(--gold-dk)';st2.textContent=`Peringatan: ${okCnt} file dipasang, ${errCnt} file gagal (format JSON salah).`;}
+    else{SFX.wrong();st2.style.borderColor='var(--crimson)';st2.textContent=`Gagal memasang paket soal (${errCnt} file tidak valid).`;}
+  }
+}
+function handlePackPaste(){
+  const st=document.getElementById('packStatusMsg');
+  try{
+    const o=JSON.parse(document.getElementById('packPasteArea').value);if(!installPackObj(o))throw 0;
+    document.getElementById('packPasteArea').value='';SFX.levelup();openPackModal();renderSetupUI();if(gameRunning)updateHUD();
+    const st2=document.getElementById('packStatusMsg');st2.className='status-msg show';st2.style.borderColor='var(--leaf)';st2.textContent=`Paket ${o.subject} berhasil dipasang permanen.`;
+  }catch(e){SFX.wrong();st.className='status-msg show';st.style.borderColor='var(--crimson)';st.textContent='Format JSON paket soal tidak valid.';}
+}
+
+function openQuestionMap(){
+  SFX.click();const s=gameState.subject,v=gameState.version;document.getElementById('qmapTitle').innerHTML=`${px('map')} Peta Misi ${s} (Versi ${v})`;
+  const g=document.getElementById('qmapGrid');g.innerHTML='';
+  currentMap().npcs.filter(n=>n.role==='quiz').forEach(n=>{
+    const vIds=n.qIds.filter(id=>getQ(s,v,id)!==null);if(!vIds.length)return;
+    const ans=(gameState.answered[s]||{})[v]||{},done=vIds.filter(id=>ans[id]).length,c=document.createElement('div');c.className='qnode-card'+(done===vIds.length?' done':'');
+    c.innerHTML=`<div style="font-weight:900;color:var(--wood-dk)">${n.name}</div><div style="font-size:.76rem;color:#47301b;font-weight:700">${n.zone}</div><div style="font-size:.82rem;font-weight:800">${vIds.map(id=>ans[id]===true?`[OK]#${id}`:ans[id]===false?`[!] #${id}`:`[ ] #${id}`).join(' ')}</div>`;
+    const b=document.createElement('button');b.className='btn-wood';b.style.width='100%';b.textContent='Lompat ke Sini';
+    b.onclick=()=>{SFX.click();gameState.player.x=n.tx*TILE+20;gameState.player.y=(n.ty+1)*TILE+20;closeModal('qmapModal');showToast(`Berpindah dekat ${n.name}!`);};
+    c.appendChild(b);g.appendChild(c);
+  });
+  if(!g.children.length)g.innerHTML=`<div class="shop-item featured"><div><h4>Belum Ada Misi Soal</h4><p>Paket soal <b>${s} Versi ${v}</b> belum dipasang. Pasang file .json di Manajer Paket Soal.</p></div><button class="buy-btn owned" onclick="closeModal('qmapModal');openPackModal()">Buka Paket Soal</button></div>`;
+  openModal('qmapModal');
+}
+
+function openReport(){
+  SFX.click();const s=gameState.subject,v=gameState.version,pk=PACKS[s];
+  if(!pk||!pk.versions[v]){document.getElementById('reportContent').innerHTML=`<div class="shop-item featured"><div><h4>Belum Ada Data Rapor</h4><p>Paket soal <b>${s} Versi ${v}</b> belum dipasang.</p></div><button class="buy-btn owned" onclick="closeModal('reportModal');openPackModal()">Pasang Paket Soal</button></div>`;openModal('reportModal');return;}
+  const ans=(gameState.answered[s]||{})[v]||{},tps=pk.topics||['Materi 1','Materi 2','Materi 3'];
+  let html=`<div class="parchment-box" style="padding:12px"><p style="margin-top:0;font-weight:700">Hasil latihan <b>${gameState.player.name}</b> (${getRankTitle(gameState.level)}) • <b>${s} Versi ${v}</b>:</p>`;
+  tps.forEach((tp,ti)=>{
+    const list=pk.versions[v].map((r,idx)=>({id:idx+1,tp:r[0]})).filter(x=>x.tp===ti);if(!list.length)return;
+    const right=list.filter(x=>ans[x.id]===true).length,pct=Math.round((right/list.length)*100);
+    html+=`<div style="background:#fffdf6;border:2px solid var(--wood-dk);border-radius:var(--r-md);padding:10px 12px;margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${px('scroll',14)} ${tp}</span><span style="color:var(--leaf-dk)">${right}/${list.length} (${pct}%)</span></div><div style="background:var(--wood-dk);height:11px;border:1.5px solid var(--ink);border-radius:var(--r-sm);overflow:hidden;margin-top:6px"><div style="width:${pct}%;height:100%;background:var(--leaf-lt)"></div></div></div>`;
+  });
+  const tr=Object.values(ans).filter(Boolean).length;
+  html+=`<div style="text-align:center;padding:8px;font-size:1.05rem;font-weight:900;color:var(--wood-dk)">Total Benar: ${tr} / ${pk.versions[v].length} Soal • Rekor Combo: ${gameState.bestStreak}x</div></div>`;
+  document.getElementById('reportContent').innerHTML=html;openModal('reportModal');
+}
+
+function openBackupModal(){SFX.click();document.getElementById('saveCodeArea').value='';const st=document.getElementById('backupStatusMsg');if(st){st.className='status-msg';st.textContent='';}openModal('backupModal');}
+function downloadSaveFile(){const b=new Blob([JSON.stringify(gameState,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`save_${gameState.player.name}.json`;a.click();SFX.coin();showToast('File Save diunduh!');}
+function copySaveCode(){navigator.clipboard.writeText(JSON.stringify(gameState)).then(()=>showToast('Kode disalin!')).catch(()=>{document.getElementById('saveCodeArea').value=JSON.stringify(gameState);});}
+function importSaveFile(e){const f=e.target.files[0];if(!f)return;const st=document.getElementById('backupStatusMsg');st.className='status-msg show';st.style.borderColor='var(--gold-dk)';st.textContent='Memuat file save...';const r=new FileReader();r.onload=()=>{document.getElementById('saveCodeArea').value=r.result;importSaveText();};r.onerror=()=>{SFX.wrong();st.style.borderColor='var(--crimson)';st.textContent='Gagal membaca file save.';};r.readAsText(f);}
+function importSaveText(){const st=document.getElementById('backupStatusMsg');try{mergeProgress(JSON.parse(document.getElementById('saveCodeArea').value));enforceBagCap();saveState();updateHUD();closeModal('backupModal');SFX.levelup();showToast('Progres dimuat!');}catch(e){SFX.wrong();st.className='status-msg show';st.style.borderColor='var(--crimson)';st.textContent='Format Save JSON tidak valid.';}}
+
+function openSettings(){
+  SFX.click();const sr=document.getElementById('settingsSubjRow');sr.innerHTML='';
+  Object.keys(SUBJECT_META).forEach(s=>{const has=PACKS[s]&&Object.keys(PACKS[s].versions||{}).length>0,b=document.createElement('button');b.className=gameState.subject===s?'btn-gold':'btn-wood';b.textContent=SUBJECT_META[s].name+(has?'':' (Kosong)');b.onclick=()=>{if(!has){openPackModal();showToast(`Pasang paket .json ${s} dulu.`);return;}switchSubject(s);};sr.appendChild(b);});
+  const vr=document.getElementById('settingsVerRow');vr.innerHTML='';const vers=PACKS[gameState.subject]?Object.keys(PACKS[gameState.subject].versions):[];
+  vers.forEach(v=>{const b=document.createElement('button');b.className=gameState.version===v?'btn-gold':'btn-wood';b.textContent=`Versi ${v}`;b.onclick=()=>switchVersion(v);vr.appendChild(b);});
+  openModal('settingsModal');
+}
+function switchSubject(s){SFX.buy();gameState.subject=s;if(!PACKS[s].versions[gameState.version])gameState.version=Object.keys(PACKS[s].versions)[0]||'A';gameState.player.x=MAPS[s].spawn.x;gameState.player.y=MAPS[s].spawn.y;updateHUD();saveState();closeModal('settingsModal');showToast(`Berpindah ke Peta ${s}!`);}
+function switchVersion(v){SFX.buy();gameState.version=v;if(!gameState.answered[gameState.subject][v])gameState.answered[gameState.subject][v]={};updateHUD();saveState();closeModal('settingsModal');showToast(`Beralih ke Versi ${v}!`);}
+function resetCurrentVersion(){if(!gameState.answered[gameState.subject])gameState.answered[gameState.subject]={};gameState.answered[gameState.subject][gameState.version]={};updateHUD();saveState();closeModal('settingsModal');showToast(`Progres ${gameState.subject} Versi ${gameState.version} diulang!`);}
+
+function openModal(id){
+  clearInputs();lastFocusedEl=document.activeElement;
+  const m=document.getElementById(id);m.classList.add('open');
+  const f=m.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)');
+  if(f)setTimeout(()=>f.focus(),20);
+}
+function closeModal(id){
+  SFX.click();
+  if(id==='petModal'&&gachaIv){
+    clearInterval(gachaIv);gachaIv=null;isRolling=false;
+    document.getElementById('petStage').classList.remove('shaking');document.getElementById('bookStage').classList.remove('shaking');
+    if(typeof pendingGachaFinish==='function')pendingGachaFinish();
+  }
+  document.getElementById(id).classList.remove('open');
+  if(lastFocusedEl&&document.contains(lastFocusedEl))lastFocusedEl.focus();
+  lastFocusedEl=null;
+}
+let toastT;function showToast(msg){const el=document.getElementById('toastBox');el.textContent=msg;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none';},3300);}
+
+initPixelIcons();
+loadState();
+renderSetupUI();
+animatePreview();
+</script>
+</body>
+</html>
