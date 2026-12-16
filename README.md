@@ -2,9 +2,10 @@
 
 Game RPG edukasi 2D berbasis web dengan arsitektur **100% Client-Side**, mesin game terpisah dari paket soal modular (`.json`), dan antarmuka piksel bertema batu, kayu, dan alam (*Stone & Wood Nature GUI*).
 
-![License](https://img.shields.io/badge/License-MIT-267830.svg)
-![Version](https://img.shields.io/badge/Version-v2.5.0-e89c1c.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-267830.svg)](./LICENSE)
+[![Version](https://img.shields.io/badge/Version-v2.5.0-e89c1c.svg)](./CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/Platform-Web%20HTML5-4a5f94.svg)
+
 
 ---
 
